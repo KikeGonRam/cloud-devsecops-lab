@@ -1,0 +1,35 @@
+# Aplicaciones del laboratorio. Los puertos solo se publican en 127.0.0.1.
+name: cloud-devsecops-lab
+
+services:
+  segura:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    image: cloud-devsecops-lab/segura:local
+    environment:
+      CLAVE_SESION: ${CLAVE_SESION:?}
+    ports:
+      - "127.0.0.1:5050:5050"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 100
+    mem_limit: 256m
+
+  # Solo arranca con --profile vulnerable y LAB_ACEPTO_RIESGO=si.
+  vulnerable:
+    profiles: [vulnerable]
+    build: ./app/vulnerable
+    image: cloud-devsecops-lab/vulnerable:local
+    environment:
+      LAB_ACEPTO_RIESGO: ${LAB_ACEPTO_RIESGO:-}
+    ports:
+      - "127.0.0.1:5051:5050"
+    # La comprobación vive aquí: el Dockerfile la omite a propósito (VULN-08).
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5050/salud', timeout=2)"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    mem_limit: 256m
