@@ -1,0 +1,54 @@
+# cloud-devsecops-lab
+
+Laboratorio de DevSecOps que enseña cada fallo tres veces: cómo se explota, qué control lo detecta y cómo queda corregido.
+
+[![Controles de seguridad](https://github.com/KikeGonRam/cloud-devsecops-lab/actions/workflows/devsecops-pr.yml/badge.svg)](https://github.com/KikeGonRam/cloud-devsecops-lab/actions/workflows/devsecops-pr.yml)
+[![Pruebas dinámicas](https://github.com/KikeGonRam/cloud-devsecops-lab/actions/workflows/dast-nightly.yml/badge.svg)](https://github.com/KikeGonRam/cloud-devsecops-lab/actions/workflows/dast-nightly.yml)
+
+[Documentación](docs/README.md) · [Arquitectura](docs/ARQUITECTURA.md) · [Vulnerabilidades](docs/referencia/VULNERABILIDADES.md) · [Contribuir](CONTRIBUTING.md) · [Seguridad](SECURITY.md)
+
+```mermaid
+flowchart LR
+  C[Commit] --> G[Gitleaks<br/>secretos]
+  G --> S[Semgrep<br/>código]
+  S --> T[Trivy<br/>dependencias e imagen]
+  T --> K[Checkov<br/>infraestructura]
+  K --> Z[OWASP ZAP<br/>app en ejecución]
+  Z --> V[Vulncore<br/>puertos y paquetes]
+  classDef rapido fill:#1d4e63,stroke:#5bb4d4,color:#fff
+  classDef noche fill:#4b3a6b,stroke:#a78bd6,color:#fff
+  class C,G,S,T,K rapido
+  class Z,V noche
+```
+
+Azul: en cada pull request. Morado: cada noche. En CI los controles de cada grupo corren en paralelo.
+
+![El mismo ataque contra las dos versiones](docs/assets/capturas/comparacion.png)
+
+## Qué lo hace distinto
+
+Cada escáner corre en dos modos. La **puerta** revisa la versión segura y bloquea si hay hallazgos. La **demo** revisa la versión vulnerable y falla si el escáner *deja* de encontrar lo que debe. Así un control roto no pasa por "todo limpio".
+
+| Capa | Material vulnerable | Material corregido |
+| --- | --- | --- |
+| Aplicación | [`app/vulnerable`](app/vulnerable) | [`app/segura`](app/segura) |
+| Infraestructura | [`terraform-insecure-demo`](terraform-insecure-demo) | [`terraform-secure`](terraform-secure) |
+
+## Probarlo en local
+
+Requiere Git, Docker con Compose y Python 3.14.
+
+```bash
+git clone --recurse-submodules https://github.com/KikeGonRam/cloud-devsecops-lab
+cd cloud-devsecops-lab
+pip install --require-hashes -r requirements-dev.txt
+python -m laboratorio ataques
+```
+
+La [guía local](docs/manual/GUIA_LOCAL.md) explica el resto de órdenes. Nada de este repositorio crea recursos en la nube.
+
+> `app/vulnerable` y `terraform-insecure-demo` son inseguros a propósito. Úsalos solo en tu equipo.
+
+## Licencia
+
+[MIT](LICENSE).

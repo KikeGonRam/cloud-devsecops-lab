@@ -1,0 +1,41 @@
+# Pruebas y evidencia
+
+Resultados del 25 de diciembre de 2026 en Windows 11 con Docker Desktop.
+
+## Niveles
+
+| Nivel | Carpeta | Qué cubre | Resultado |
+| --- | --- | --- | --- |
+| Unitarias | `tests/ut` | Validación, servicios, orquestador y excepciones | 63 pruebas entre los dos niveles, 85 % de cobertura |
+| Integración | `tests/sit` | Peticiones HTTP completas a la app segura | Incluidas arriba |
+| Aceptación | `tests/uat` | El mismo ataque contra los dos contenedores | 5 de 5 |
+| Terraform | `terraform-secure/pruebas` | Confianza OIDC, buckets, red y validaciones | 5 de 5, con proveedor simulado |
+
+## Escáneres
+
+| Herramienta | Puerta, versión segura | Demo, versión vulnerable |
+| --- | --- | --- |
+| Gitleaks 8.30.1 | Sin fugas en el historial | Detecta la llave de VULN-01 |
+| Semgrep 1.189.0 | Sin hallazgos; 4 de 4 reglas propias probadas | 9 reglas distintas |
+| Checkov 3.4.17 | 141 aprobadas, 0 fallos, 11 omisiones justificadas | 27 fallos |
+| OWASP ZAP 2.17.1 | 61 aprobadas, 0 avisos, 1 regla afinada | 5 tipos de alerta |
+| zizmor 1.33.1 | Sin hallazgos | No aplica |
+| actionlint | Sin hallazgos | No aplica |
+| Trivy 0.76.2 | Pendiente | Pendiente |
+| Vulncore | Pendiente | Pendiente |
+
+## La puerta bloquea
+
+En una copia se introdujeron a la vez los fallos de la [demostración con PR](../manual/DEMO_PR.md) y una llave olvidada:
+
+| Fallo introducido | Resultado |
+| --- | --- |
+| Shell con entrada del usuario | Semgrep bloquea: `comando-con-entrada-http`; además fallan 3 pruebas |
+| SSH abierto a internet | Checkov bloquea: `CKV_AWS_24` |
+| Llave en el código | Gitleaks bloquea |
+
+## Límites
+
+- Terraform no se ha aplicado en una cuenta real. El flujo OIDC está probado solo como configuración.
+- ZAP ejecuta el análisis pasivo (*baseline*); no lanza ataques activos. Esos ataques los cubre `tests/uat`.
+- Los workflows se validaron con actionlint y zizmor. Su primera ejecución en GitHub queda por comprobar.
