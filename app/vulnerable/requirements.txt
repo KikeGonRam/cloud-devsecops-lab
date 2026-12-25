@@ -1,4 +1,4 @@
 # VULN-07: versiones antiguas con CVE publicados, fijadas a propósito.
 Flask==2.0.1
 Werkzeug==2.0.1
-Jinja2==3.0.1
+Jinja2==3.1.6
