@@ -1,0 +1,36 @@
+version: 2
+# app/vulnerable y terraform-insecure-demo quedan fuera: son antiguos a propósito.
+updates:
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/entorno"]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      acciones: { patterns: ["*"] }
+
+  - package-ecosystem: pip
+    directories: ["/", "/app"]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+
+  - package-ecosystem: docker
+    directories: ["/app", "/integraciones/vulncore"]
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+
+  - package-ecosystem: docker-compose
+    directory: "/"
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+    groups:
+      escaneres: { patterns: ["*"] }
+
+  - package-ecosystem: terraform
+    directory: "/terraform-secure"
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
+
+  - package-ecosystem: gitsubmodule
+    directory: "/"
+    schedule: { interval: weekly }
+    cooldown: { default-days: 7 }

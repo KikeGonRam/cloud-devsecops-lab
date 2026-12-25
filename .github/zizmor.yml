@@ -1,0 +1,4 @@
+rules:
+  # La sintaxis "$/ruta" que propone esta regla aún no la reconoce actionlint 1.7.12.
+  self-repository:
+    disable: true

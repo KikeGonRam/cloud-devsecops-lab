@@ -1,0 +1,140 @@
+name: Controles de seguridad
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# Sin permisos por defecto: cada trabajo pide solo lo que usa.
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    name: Pruebas y estilo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # descargar el código
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/entorno
+      - run: ruff check . && ruff format --check .
+      - run: pytest --cov --cov-report=term
+
+  secretos:
+    name: Secretos (Gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # descargar el código
+      security-events: write # publicar SARIF en la pestaña Security
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # Gitleaks revisa todo el historial
+          persist-credentials: false
+      - uses: ./.github/actions/entorno
+      - run: python -m laboratorio demo gitleaks
+      - run: python -m laboratorio puerta gitleaks
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        # Los PR de forks no tienen permiso para publicar SARIF.
+        if: always() && hashFiles('informes/gitleaks.sarif') != '' && github.event.pull_request.head.repo.fork != true
+        with:
+          sarif_file: informes/gitleaks.sarif
+          category: gitleaks
+
+  codigo:
+    name: Código (Semgrep)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # descargar el código
+      security-events: write # publicar SARIF en la pestaña Security
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # el modo diferencial compara con la rama base
+          persist-credentials: false
+      - uses: ./.github/actions/entorno
+      - run: python -m laboratorio reglas
+      - run: python -m laboratorio demo semgrep
+      - name: Puerta (en PR, solo hallazgos nuevos)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: python -m laboratorio puerta semgrep ${BASE:+--linea-base "$BASE"}
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        if: always() && hashFiles('informes/semgrep.sarif') != '' && github.event.pull_request.head.repo.fork != true
+        with:
+          sarif_file: informes/semgrep.sarif
+          category: semgrep
+
+  contenedor:
+    name: Dependencias e imagen (Trivy)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read # descargar el código
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/entorno
+      - run: python -m laboratorio demo trivy
+      - run: python -m laboratorio puerta trivy
+      - run: python -m laboratorio sbom
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: sbom-y-trivy
+          path: |
+            informes/sbom.cdx.json
+            informes/trivy.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+  infraestructura:
+    name: Infraestructura (Checkov y Terraform)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read # descargar el código
+      security-events: write # publicar SARIF en la pestaña Security
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/entorno
+      - run: python -m laboratorio demo checkov
+      - run: python -m laboratorio puerta checkov
+      - run: terraform fmt -check -recursive terraform-secure terraform-insecure-demo
+      - name: Validar y probar sin credenciales de nube
+        working-directory: terraform-secure
+        run: |
+          terraform init -backend=false -input=false -lockfile=readonly
+          terraform validate
+          terraform test -test-directory=pruebas
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        if: always() && hashFiles('informes/checkov.sarif') != '' && github.event.pull_request.head.repo.fork != true
+        with:
+          sarif_file: informes/checkov.sarif
+          category: checkov
+
+  pipeline:
+    name: El propio pipeline (actionlint y zizmor)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # descargar el código
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/entorno
+      - run: python -m laboratorio puerta actionlint
+      - run: python -m laboratorio puerta zizmor

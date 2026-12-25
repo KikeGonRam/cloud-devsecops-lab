@@ -1,0 +1,61 @@
+name: Pruebas dinámicas nocturnas
+
+on:
+  schedule:
+    - cron: "17 8 * * *" # 02:17 en Ciudad de México
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  ataques:
+    name: Ataques contra las dos versiones
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read # descargar el código
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/entorno
+      - run: python -m laboratorio ataques
+
+  zap:
+    name: OWASP ZAP
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read # descargar el código
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/entorno
+      - run: python -m laboratorio demo zap
+      - run: python -m laboratorio puerta zap
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: informes-zap
+          path: informes/*zap*
+          if-no-files-found: ignore
+          retention-days: 14
+
+  vulncore:
+    name: Vulncore (puertos y paquetes)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read # descargar el código
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: ./.github/actions/entorno
+      - run: python -m laboratorio vulncore
