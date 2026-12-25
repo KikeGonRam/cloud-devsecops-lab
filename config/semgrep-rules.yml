@@ -1,0 +1,59 @@
+# Reglas propias, afinadas a los patrones de este proyecto.
+# Se prueban con config/semgrep-rules.py: python -m laboratorio reglas
+rules:
+  - id: comando-con-entrada-http
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: >-
+      Un dato de la petición HTTP llega a una shell (inyección de comandos).
+      Valida contra una lista de permitidos y usa la biblioteca estándar o subprocess sin shell.
+    metadata:
+      cwe: "CWE-78: OS Command Injection"
+      owasp: "A03:2021 Injection"
+    pattern-sources:
+      - pattern: flask.request.$ATRIBUTO
+    pattern-sinks:
+      - pattern: os.system(...)
+      - pattern: os.popen(...)
+      - pattern: subprocess.$FUNCION(..., shell=True, ...)
+
+  - id: sql-construido-con-texto
+    mode: taint
+    languages: [python]
+    severity: ERROR
+    message: >-
+      La consulta SQL se arma con datos de la petición (inyección SQL).
+      Pasa los valores como parámetros de execute().
+    metadata:
+      cwe: "CWE-89: SQL Injection"
+      owasp: "A03:2021 Injection"
+    pattern-sources:
+      - pattern: flask.request.$ATRIBUTO
+    pattern-sinks:
+      - patterns:
+          - pattern: $BASE.$METODO($CONSULTA, ...)
+          - metavariable-regex:
+              metavariable: $METODO
+              regex: ^(execute|executemany|executescript)$
+          - focus-metavariable: $CONSULTA
+
+  - id: flask-modo-depuracion
+    languages: [python]
+    severity: ERROR
+    message: El modo depuración de Flask permite ejecutar código remoto. Usa gunicorn sin debug.
+    metadata:
+      cwe: "CWE-489: Active Debug Code"
+      owasp: "A05:2021 Security Misconfiguration"
+    pattern: $APP.run(..., debug=True, ...)
+
+  - id: clave-de-sesion-en-codigo
+    languages: [python]
+    severity: ERROR
+    message: La clave de sesión está escrita en el código. Léela del entorno.
+    metadata:
+      cwe: "CWE-798: Use of Hard-coded Credentials"
+      owasp: "A07:2021 Identification and Authentication Failures"
+    pattern-either:
+      - pattern: $APP.secret_key = "..."
+      - pattern: $APP.config["SECRET_KEY"] = "..."

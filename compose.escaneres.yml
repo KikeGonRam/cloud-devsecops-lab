@@ -1,0 +1,71 @@
+# Escáneres fijados por versión y digest. Dependabot propone las actualizaciones.
+# Se usan a través de "python -m laboratorio"; local y CI ejecutan lo mismo.
+x-base: &base
+  profiles: [escaneres]
+  working_dir: /repo
+  volumes:
+    - .:/repo:ro
+    - ./informes:/informes
+
+services:
+  gitleaks:
+    <<: *base
+    image: zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+
+  semgrep:
+    <<: *base
+    image: semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
+    environment:
+      SEMGREP_SEND_METRICS: "off"
+      SEMGREP_ENABLE_VERSION_CHECK: "0"
+
+  trivy:
+    <<: *base
+    image: aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+    volumes:
+      - .:/repo:ro
+      - ./informes:/informes
+      - cache-trivy:/root/.cache/trivy
+
+  checkov:
+    <<: *base
+    image: bridgecrew/checkov:3.4.17@sha256:e6693189bfe0a4ca39886193f7161f25a9cf20c11e23774452bbf7e5d8597f24
+
+  syft:
+    <<: *base
+    image: anchore/syft:v1.58.0@sha256:1be4f32a53fdf0e20751603b88a26853044648089a017cc5cad7f5778a9fda03
+
+  actionlint:
+    <<: *base
+    image: rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+
+  zizmor:
+    <<: *base
+    image: ghcr.io/zizmorcore/zizmor:1.33.1@sha256:ecd3ffe6158de1322e05a044ed43749bee12b1dccb7e1a7859bc6ac4b2a1c516
+
+  zap:
+    profiles: [escaneres]
+    image: ghcr.io/zaproxy/zaproxy:2.17.1@sha256:d0fa70b1d435b883ed66ab97f8b50a5406dc75e9fbaeef80a8884293c8f9437c
+    volumes:
+      - ./informes:/zap/wrk
+      - ./config/zap-reglas.conf:/zap/wrk/zap-reglas.conf:ro
+
+  vulncore:
+    profiles: [escaneres]
+    build:
+      context: .
+      dockerfile: integraciones/vulncore/Dockerfile
+      target: puertos
+    image: cloud-devsecops-lab/vulncore:local
+
+  # El mismo escáner dentro de la imagen vulnerable, para leer sus paquetes.
+  vulncore-paquetes:
+    profiles: [escaneres]
+    build:
+      context: .
+      dockerfile: integraciones/vulncore/Dockerfile
+      target: paquetes
+    image: cloud-devsecops-lab/vulncore-paquetes:local
+
+volumes:
+  cache-trivy:

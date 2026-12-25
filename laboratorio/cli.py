@@ -1,0 +1,142 @@
+"""Órdenes: python -m laboratorio {puerta,demo,reglas,sbom,ataques,vulncore} ..."""
+
+import argparse
+import os
+import subprocess
+import sys
+from collections.abc import Sequence
+from datetime import date
+
+from laboratorio import docker, escaneres, excepciones, expectativas, informes
+
+CONFIG = docker.RAIZ / "config"
+
+
+def _preparar(herramienta: str, version: str) -> None:
+    docker.INFORMES.mkdir(exist_ok=True)
+    if herramienta in escaneres.NECESITA_IMAGEN:
+        docker.exportar_imagen(version, escaneres.IMAGENES[version])
+    if herramienta in escaneres.NECESITA_SERVICIO:
+        docker.levantar(version)
+
+
+def puerta(herramienta: str, linea_base: str | None = None) -> int:
+    """Escanea la versión segura. Distinto de cero significa hallazgos."""
+    if herramienta == "trivy":
+        problemas = excepciones.revisar(CONFIG / "trivy-ignore.yaml", date.today())
+        if problemas:
+            print("Excepciones inválidas:", *problemas, sep="\n  ")
+            return 1
+    _preparar(herramienta, "segura")
+    codigos = []
+    for argumentos in escaneres.PUERTA[herramienta]:
+        extra = [f"--baseline-commit={linea_base}"] if linea_base and herramienta == "semgrep" else []
+        codigos.append(docker.ejecutar(herramienta, [*argumentos, *extra]))
+    aprobado = not any(codigos)
+    print(f"[{'APROBADO' if aprobado else 'BLOQUEADO'}] puerta {herramienta}")
+    return 0 if aprobado else 1
+
+
+def demo(herramienta: str) -> int:
+    """Escanea el material inseguro y exige las detecciones esperadas."""
+    informe = docker.INFORMES / escaneres.INFORME_DEMO[herramienta]
+    # Un informe de una corrida anterior no debe dar un falso "detectado".
+    informe.unlink(missing_ok=True)
+    _preparar(herramienta, "vulnerable")
+    for argumentos in escaneres.DEMO[herramienta]:
+        if docker.ejecutar(herramienta, argumentos, silencioso=True) != 0:
+            print(f"[ERROR] {herramienta} no terminó bien")
+            return 1
+
+    hallazgos = informes.leer_hallazgos(herramienta, informe)
+    esperadas = expectativas.cargar(CONFIG / "detecciones-esperadas.yml", herramienta)
+    resultado = expectativas.comparar(esperadas, hallazgos)
+    for regla, motivo in resultado.encontrados.items():
+        print(f"  detectado  {regla}: {motivo}")
+    for regla, motivo in resultado.faltantes.items():
+        print(f"  NO VISTO   {regla}: {motivo}")
+    print(
+        f"[{'CONTROL OK' if resultado.correcto else 'CONTROL ROTO'}] demo {herramienta}: "
+        f"{len(hallazgos)} reglas o CVE distintos"
+    )
+    return 0 if resultado.correcto else 1
+
+
+def ataques() -> int:
+    """Lanza los ataques contra las dos versiones en ejecución."""
+    try:
+        docker.levantar("segura")
+        docker.levantar("vulnerable")
+        orden = [sys.executable, "-m", "pytest", "tests/uat", "-v"]
+        return subprocess.run(orden, cwd=docker.RAIZ, env=os.environ.copy(), check=False).returncode  # noqa: S603
+    finally:
+        docker.detener()
+
+
+def vulncore() -> int:
+    """Puertos de las dos versiones y paquetes de la imagen vulnerable."""
+    try:
+        docker.construir("vulnerable")
+        docker.exigir(
+            docker.compose("--profile", "escaneres", "build", "vulncore", "vulncore-paquetes"),
+            "construir vulncore",
+        )
+        docker.levantar("segura")
+        docker.levantar("vulnerable")
+        codigos = [
+            docker.ejecutar("vulncore", ["ports", "--target", version, "--range", "1-10000"])
+            for version in ("segura", "vulnerable")
+        ]
+        codigos.append(docker.ejecutar("vulncore-paquetes", ["packages"]))
+        return 1 if any(codigos) else 0
+    finally:
+        docker.detener()
+
+
+def sbom() -> int:
+    docker.exportar_imagen("segura", escaneres.IMAGENES["segura"])
+    return docker.ejecutar("syft", escaneres.SBOM)
+
+
+def _analizador() -> argparse.ArgumentParser:
+    analizador = argparse.ArgumentParser(prog="python -m laboratorio", description=__doc__)
+    ordenes = analizador.add_subparsers(dest="orden", required=True)
+
+    p = ordenes.add_parser("puerta", help="bloquea si hay hallazgos en la versión segura")
+    p.add_argument("herramienta", choices=[*escaneres.PUERTA, "todas"])
+    p.add_argument("--linea-base", help="commit base: Semgrep solo informa lo nuevo")
+
+    d = ordenes.add_parser("demo", help="comprueba que los controles detectan los fallos")
+    d.add_argument("herramienta", choices=[*escaneres.DEMO, "todas"])
+
+    ordenes.add_parser("reglas", help="prueba las reglas propias de Semgrep")
+    ordenes.add_parser("sbom", help="genera el SBOM CycloneDX")
+    ordenes.add_parser("ataques", help="ataca las dos versiones en ejecución")
+    ordenes.add_parser("vulncore", help="escanea puertos y paquetes con vulncore")
+    ordenes.add_parser("detener", help="apaga los contenedores del laboratorio")
+    return analizador
+
+
+def main(argumentos: Sequence[str] | None = None) -> int:
+    # Windows redirige con la página de códigos local; los acentos exigen UTF-8.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)
+    opciones = _analizador().parse_args(argumentos)
+    match opciones.orden:
+        case "puerta":
+            lista = escaneres.PUERTA if opciones.herramienta == "todas" else [opciones.herramienta]
+            return max([puerta(h, opciones.linea_base) for h in lista])
+        case "demo":
+            lista = escaneres.DEMO if opciones.herramienta == "todas" else [opciones.herramienta]
+            return max([demo(h) for h in lista])
+        case "reglas":
+            return docker.ejecutar("semgrep", escaneres.REGLAS_SEMGREP)
+        case "sbom":
+            return sbom()
+        case "ataques":
+            return ataques()
+        case "vulncore":
+            return vulncore()
+        case _:
+            docker.detener()
+            return 0

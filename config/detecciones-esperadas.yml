@@ -1,0 +1,21 @@
+# Lo que cada escáner DEBE encontrar en el material inseguro.
+# Si falta una, "python -m laboratorio demo" falla: el control dejó de funcionar.
+gitleaks:
+  llave-interna-laboratorio: "VULN-01 secreto en el código"
+semgrep:
+  comando-con-entrada-http: "VULN-05 inyección de comandos"
+  sql-construido-con-texto: "VULN-04 inyección SQL"
+  flask-modo-depuracion: "VULN-06 modo depuración"
+trivy:
+  CVE-2023-30861: "VULN-07 Flask antiguo, fuga de la cookie de sesión"
+  CVE-2023-25577: "VULN-07 Werkzeug antiguo, denegación de servicio"
+checkov:
+  CKV_AWS_24: "IAC-02 SSH abierto a internet"
+  CKV_AWS_20: "IAC-01 bucket S3 legible por cualquiera"
+  CKV_AWS_53: "IAC-01 sin bloqueo de ACL públicas"
+  CKV_AWS_382: "IAC-02 salida sin restricciones"
+  CKV_AWS_286: "IAC-03 política que permite escalar privilegios"
+zap:
+  "10038": "VULN-03 falta Content-Security-Policy"
+  "10021": "VULN-03 falta X-Content-Type-Options"
+  "10020": "VULN-03 falta protección contra clickjacking"

@@ -1,0 +1,11 @@
+# Reglas de detección de secretos: las de Gitleaks más una propia.
+title = "Reglas base del laboratorio"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "llave-interna-laboratorio"
+description = "Llave interna con el prefijo labkey_"
+regex = '''labkey_[a-f0-9]{32}'''
+keywords = ["labkey_"]

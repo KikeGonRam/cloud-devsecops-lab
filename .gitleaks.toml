@@ -1,0 +1,12 @@
+# Configuración de la puerta: reglas base más las excepciones justificadas.
+title = "Puerta de secretos"
+
+[extend]
+path = "config/gitleaks-base.toml"
+
+[[allowlists]]
+description = "VULN-01: llave inventada de la app vulnerable. Solo se excluye esa regla en ese archivo."
+condition = "AND"
+targetRules = ["llave-interna-laboratorio"]
+paths = ['''^app/vulnerable/app\.py$''']
+regexes = ['''^labkey_7f3a9c1e5b2d8046af91c3e7d5b80a24$''']

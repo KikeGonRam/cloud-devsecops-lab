@@ -1,0 +1,10 @@
+# Excepciones de Trivy. Cada una exige motivo (statement) y caducidad (expired_at).
+# Al vencer, Trivy vuelve a reportar el hallazgo y la puerta se cierra.
+# La prueba tests/ut/test_excepciones.py rechaza las incompletas o de más de 90 días.
+#
+# Ejemplo:
+#   - id: CVE-2026-00000
+#     paths: ["usr/lib/libejemplo.so"]
+#     statement: "No alcanzable: la app no usa la función afectada. Seguimiento en issue 12."
+#     expired_at: 2027-01-31
+vulnerabilities: []
