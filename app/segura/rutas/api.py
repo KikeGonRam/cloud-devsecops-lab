@@ -1,10 +1,8 @@
 """API JSON del inventario y del diagnóstico."""
 
-import os
-
 from flask import Blueprint, jsonify, request
 from segura.datos.repositorio import obtener_conexion
-from segura.servicios import inventario
+from segura.servicios import diagnostico, inventario
 
 api = Blueprint("api", __name__)
 
@@ -18,4 +16,4 @@ def listar_activos():
 @api.get("/diagnostico")
 def diagnosticar():
     host = request.args.get("host", "")
-    return jsonify(salida=os.popen("getent hosts " + host).read())
+    return jsonify(diagnostico.resolver(obtener_conexion(), host))

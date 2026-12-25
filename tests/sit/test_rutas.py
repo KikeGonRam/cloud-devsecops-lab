@@ -1,5 +1,8 @@
 """Integración: petición HTTP completa contra la app segura."""
 
+import os
+import subprocess
+
 import pytest
 from segura.seguridad.cabeceras import CABECERAS
 
@@ -32,6 +35,17 @@ def test_la_pagina_escapa_la_entrada(cliente):
 )
 def test_diagnostico(cliente, host, codigo):
     assert cliente.get("/api/diagnostico", query_string={"host": host}).status_code == codigo
+
+
+def test_diagnostico_no_usa_la_shell(cliente, monkeypatch):
+    def prohibido(*_args, **_kwargs):
+        raise AssertionError("la ruta no debe lanzar procesos")
+
+    for nombre in ("popen", "system"):
+        monkeypatch.setattr(os, nombre, prohibido)
+    monkeypatch.setattr(subprocess, "Popen", prohibido)
+
+    assert cliente.get("/api/diagnostico", query_string={"host": "localhost"}).status_code == 200
 
 
 def test_ruta_inexistente(cliente):
