@@ -39,6 +39,16 @@ _LECTORES = {
 }
 
 
+def quitar_suprimidos(ruta: Path) -> None:
+    """Quita del SARIF las omisiones justificadas: GitHub las mostraría como alertas abiertas."""
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    for corrida in datos["runs"]:
+        corrida["results"] = [r for r in corrida["results"] if not r.get("suppressions")]
+    # El escáner corre con otro usuario: el informe se reemplaza, no se sobrescribe.
+    ruta.unlink()
+    ruta.write_text(json.dumps(datos, ensure_ascii=False), encoding="utf-8")
+
+
 def leer_hallazgos(herramienta: str, ruta: Path) -> set[str]:
     datos = json.loads(ruta.read_text(encoding="utf-8"))
     return _LECTORES[herramienta](datos)

@@ -32,6 +32,9 @@ def puerta(herramienta: str, linea_base: str | None = None) -> int:
     for argumentos in escaneres.PUERTA[herramienta]:
         extra = [f"--baseline-commit={linea_base}"] if linea_base and herramienta == "semgrep" else []
         codigos.append(docker.ejecutar(herramienta, [*argumentos, *extra]))
+    sarif = docker.INFORMES / "checkov.sarif"
+    if herramienta == "checkov" and sarif.exists():
+        informes.quitar_suprimidos(sarif)
     aprobado = not any(codigos)
     print(f"[{'APROBADO' if aprobado else 'BLOQUEADO'}] puerta {herramienta}")
     return 0 if aprobado else 1

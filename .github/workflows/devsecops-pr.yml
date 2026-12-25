@@ -112,6 +112,10 @@ jobs:
       - uses: ./.github/actions/entorno
       - run: python -m laboratorio demo checkov
       - run: python -m laboratorio puerta checkov
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
       - run: terraform fmt -check -recursive terraform-secure terraform-insecure-demo
       - name: Validar y probar sin credenciales de nube
         working-directory: terraform-secure
