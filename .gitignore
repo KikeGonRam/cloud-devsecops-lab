@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Variables locales: solo se versiona el ejemplo
+.env
+.env.*
+!.env.example
+
+# Terraform: el estado puede contener secretos en claro
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+!*.tfvars.example
+
+# Salidas de los escáneres
+informes/*
+!informes/.gitkeep
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

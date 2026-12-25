@@ -1,0 +1,7 @@
+# Lista de permitidos: solo entra a la imagen lo que se nombra aquí.
+*
+!app/segura
+!app/wsgi.py
+!app/requirements.txt
+!vulncore/scanner
+**/__pycache__
