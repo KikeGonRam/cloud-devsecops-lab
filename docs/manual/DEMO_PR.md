@@ -2,6 +2,8 @@
 
 Sirve para enseñar un PR bloqueado y el mismo PR aprobado tras corregirlo.
 
+Ya hay dos abiertos como ejemplo: el [PR 10](https://github.com/KikeGonRam/cloud-devsecops-lab/pull/10), bloqueado, y el [PR 11](https://github.com/KikeGonRam/cloud-devsecops-lab/pull/11), corregido. No se fusionan. Los pasos siguientes sirven para repetirlo.
+
 ## 1. Introducir el fallo
 
 En una rama nueva, cambia `app/segura/rutas/api.py` para que el diagnóstico use la shell:

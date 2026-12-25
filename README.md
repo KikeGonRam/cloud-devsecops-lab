@@ -25,6 +25,13 @@ Azul: en cada pull request. Morado: cada noche. En CI los controles de cada grup
 
 ![El mismo ataque contra las dos versiones](docs/assets/capturas/comparacion.png)
 
+## Verlo en acción
+
+| Pull request | Qué muestra |
+| --- | --- |
+| [PR 10: bloqueado](https://github.com/KikeGonRam/cloud-devsecops-lab/pull/10) | Una inyección de comandos que Semgrep y las pruebas detectan. GitHub impide fusionarla |
+| [PR 11: corregido](https://github.com/KikeGonRam/cloud-devsecops-lab/pull/11) | El mismo fallo y su corrección en un segundo commit, con todos los controles en verde |
+
 ## Qué lo hace distinto
 
 Cada escáner corre en dos modos. La **puerta** revisa la versión segura y bloquea si hay hallazgos. La **demo** revisa la versión vulnerable y falla si el escáner *deja* de encontrar lo que debe. Así un control roto no pasa por "todo limpio".
