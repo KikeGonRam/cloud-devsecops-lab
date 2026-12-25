@@ -8,4 +8,4 @@
 | 3 | SBOM CycloneDX y auditoría del pipeline | Hecho |
 | 3 | Firma con Cosign y verificación al desplegar | Pendiente: necesita publicar la imagen |
 | 4 | Detección en ejecución con Falco o Wazuh | Pendiente |
-| 5 | Priorización con EPSS y KEV | Parcial: la aporta vulncore |
+| 5 | Priorización con EPSS y KEV | Parcial: vulncore los consulta, pero falta asignar severidad a los avisos de Debian |
