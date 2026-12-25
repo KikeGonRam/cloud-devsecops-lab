@@ -1,0 +1,3 @@
+[submodule "vulncore"]
+	path = vulncore
+	url = https://github.com/KikeGonRam/vulncore
