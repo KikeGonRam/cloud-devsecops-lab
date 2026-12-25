@@ -10,6 +10,7 @@ updates:
 
   - package-ecosystem: pip
     directories: ["/", "/app"]
+    exclude-paths: ["vulnerable/**", "app/vulnerable/**"]
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
 

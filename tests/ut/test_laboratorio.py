@@ -101,3 +101,14 @@ def test_demo_falla_si_el_escaner_falla(ordenes):
 def test_la_clave_efimera_es_larga(monkeypatch):
     monkeypatch.delenv("CLAVE_SESION", raising=False)
     assert len(docker._entorno()["CLAVE_SESION"]) == 64
+
+
+def test_el_sarif_no_publica_omisiones_justificadas(tmp_path):
+    ruta = tmp_path / "checkov.sarif"
+    omitido = {"ruleId": "CKV_AWS_18", "suppressions": [{"kind": "inSource"}]}
+    hallazgo = {"ruleId": "CKV_AWS_24"}
+    ruta.write_text(json.dumps({"runs": [{"results": [omitido, hallazgo]}]}), encoding="utf-8")
+
+    informes.quitar_suprimidos(ruta)
+
+    assert json.loads(ruta.read_text(encoding="utf-8"))["runs"][0]["results"] == [hallazgo]
