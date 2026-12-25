@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inventario de activos</title>
+  <link rel="icon" href="{{ url_for('static', filename='icono.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+  <header>
+    <img src="{{ url_for('static', filename='icono.svg') }}" alt="" width="36" height="36">
+    <div>
+      <h1>Inventario de activos</h1>
+      <p>Versión remediada del laboratorio</p>
+    </div>
+  </header>
+  <main>
+    <form method="get" action="/">
+      <label for="buscar">Buscar por host o descripción</label>
+      <div class="fila">
+        <input id="buscar" name="buscar" value="{{ texto }}" maxlength="60" autocomplete="off">
+        <button type="submit">Buscar</button>
+      </div>
+    </form>
+    <div class="tabla">
+      <table>
+        <caption>{{ activos|length }} activos encontrados</caption>
+        <thead>
+          <tr><th scope="col">Host</th><th scope="col">Descripción</th><th scope="col">Criticidad</th></tr>
+        </thead>
+        <tbody>
+          {% for activo in activos %}
+          <tr>
+            <td><code>{{ activo.host }}</code></td>
+            <td>{{ activo.descripcion }}</td>
+            <td><span class="nivel {{ activo.criticidad }}">{{ activo.criticidad }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3">Ningún activo coincide con la búsqueda.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <form method="get" action="/api/diagnostico">
+      <label for="host">Resolver el DNS de un activo registrado</label>
+      <div class="fila">
+        <input id="host" name="host" value="localhost" maxlength="253" autocomplete="off" required>
+        <button type="submit">Diagnosticar</button>
+      </div>
+    </form>
+  </main>
+</body>
+</html>

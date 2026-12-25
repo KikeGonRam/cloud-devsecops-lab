@@ -1,0 +1,6 @@
+# Herramientas de desarrollo y pruebas.
+-r app/requirements.in
+pytest==9.2.0
+pytest-cov==7.1.0
+pyyaml==6.0.5
+ruff
