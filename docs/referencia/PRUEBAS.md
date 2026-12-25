@@ -6,7 +6,7 @@ Resultados del 25 de diciembre de 2026 en Windows 11 con Docker Desktop.
 
 | Nivel | Carpeta | Qué cubre | Resultado |
 | --- | --- | --- | --- |
-| Unitarias | `tests/ut` | Validación, servicios, orquestador y excepciones | 63 pruebas entre los dos niveles, 85 % de cobertura |
+| Unitarias | `tests/ut` | Validación, servicios, orquestador y excepciones | 71 pruebas entre los dos niveles, 98 % de cobertura |
 | Integración | `tests/sit` | Peticiones HTTP completas a la app segura | Incluidas arriba |
 | Aceptación | `tests/uat` | El mismo ataque contra los dos contenedores | 5 de 5 |
 | Terraform | `terraform-secure/pruebas` | Confianza OIDC, buckets, red y validaciones | 5 de 5, con proveedor simulado |
