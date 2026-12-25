@@ -6,8 +6,9 @@ COPY app/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir --require-hashes --only-binary=:all: --prefix=/dependencias -r /tmp/requirements.txt
 
 FROM python:3.14-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193
+# La base fijada por digest puede ir detrás de los parches de Alpine: se aplican aquí.
 # pip no hace falta en ejecución: quitarlo reduce superficie de ataque.
-RUN pip uninstall --yes pip && adduser -D -H -u 10001 -s /sbin/nologin lab
+RUN apk upgrade --no-cache && pip uninstall --yes pip && adduser -D -H -u 10001 -s /sbin/nologin lab
 COPY --from=dependencias /dependencias /usr/local
 WORKDIR /srv
 COPY app/wsgi.py ./
