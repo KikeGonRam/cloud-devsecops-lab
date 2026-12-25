@@ -22,7 +22,7 @@ Resultados del 25 de diciembre de 2026 en Windows 11 con Docker Desktop.
 | zizmor 1.33.1 | Sin hallazgos | No aplica |
 | actionlint | Sin hallazgos | No aplica |
 | Trivy 0.76.2 | 0 altas o críticas, tras una corrección real | 86 CVE altos o críticos distintos |
-| Vulncore (commit 062c0a4) | Solo el puerto 5050 abierto | Puerto 5050 y 202 avisos de paquetes |
+| Vulncore (commit f71b11c) | Solo el puerto 5050 abierto | Puerto 5050 y 22 avisos de paquetes, 13 altos |
 
 ## Un hallazgo real
 
@@ -43,5 +43,5 @@ En una copia se introdujeron a la vez los fallos de la [demostración con PR](..
 - Terraform no se ha aplicado en una cuenta real. El flujo OIDC está probado solo como configuración.
 - ZAP ejecuta el análisis pasivo (*baseline*); no lanza ataques activos. Esos ataques los cubre `tests/uat`.
 - Trivy se probó con una base de vulnerabilidades del 23 de diciembre de 2026, sin conexión. En CI descarga la del día y puede encontrar avisos nuevos.
-- Vulncore informa los avisos de Debian sin severidad y puede incluir algunos ya corregidos en la versión instalada. Por eso su trabajo informa, pero no bloquea por hallazgos.
+- Vulncore informa, pero no bloquea por hallazgos. Los CVE sin parche de Debian 11 pueden faltar, porque OSV ya no incluye esa versión en los registros revisados. Las bibliotecas cuyo paquete se llama distinto que su fuente, como `libssl1.1`, tampoco salen.
 - Los workflows se validaron con actionlint y zizmor. Su primera ejecución en GitHub queda por comprobar.
