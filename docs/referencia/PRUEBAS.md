@@ -21,7 +21,7 @@ Resultados del 25 de diciembre de 2026 en Windows 11 con Docker Desktop.
 | OWASP ZAP 2.17.1 | 61 aprobadas, 0 avisos, 1 regla afinada | 5 tipos de alerta |
 | zizmor 1.33.1 | Sin hallazgos | No aplica |
 | actionlint | Sin hallazgos | No aplica |
-| Trivy 0.76.2 | 0 altas o críticas, tras una corrección real | 86 CVE altos o críticos distintos |
+| Trivy 0.77.0 | 0 altas o críticas, tras una corrección real | 86 CVE altos o críticos distintos |
 | Vulncore (commit f71b11c) | Solo el puerto 5050 abierto | Puerto 5050 y 22 avisos de paquetes, 13 altos |
 
 ## Un hallazgo real
@@ -44,4 +44,4 @@ En una copia se introdujeron a la vez los fallos de la [demostración con PR](..
 - ZAP ejecuta el análisis pasivo (*baseline*); no lanza ataques activos. Esos ataques los cubre `tests/uat`.
 - Trivy se probó con una base de vulnerabilidades del 23 de diciembre de 2026, sin conexión. En CI descarga la del día y puede encontrar avisos nuevos.
 - Vulncore informa, pero no bloquea por hallazgos. Los CVE sin parche de Debian 11 pueden faltar, porque OSV ya no incluye esa versión en los registros revisados. Las bibliotecas cuyo paquete se llama distinto que su fuente, como `libssl1.1`, tampoco salen.
-- Los workflows se validaron con actionlint y zizmor. Su primera ejecución en GitHub queda por comprobar.
+- Los workflows ya corren en GitHub. La primera ejecución falló porque el ejecutor no trae Terraform y el archivo de bloqueo solo tenía el hash de Windows; se corrigió en el PR 7.

@@ -6,7 +6,7 @@ COPY vulncore/scanner/ ./
 RUN cargo build --release
 
 # Escáner de puertos: se ejecuta desde la red del laboratorio.
-FROM python:3.14-alpine@sha256:9d944bbbe74e157fd2489f44c5217fdf29c5edde90a11f1a99626570ae0ce193 AS puertos
+FROM python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b AS puertos
 COPY --from=motor /motor/target/release/vulncore-scanner /usr/local/bin/
 USER 65534
 ENTRYPOINT ["vulncore-scanner"]
