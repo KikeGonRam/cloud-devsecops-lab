@@ -9,4 +9,4 @@
 | 3 | Firma de la imagen y del SBOM con Cosign | Hecho |
 | 3 | Verificar la firma al desplegar | Pendiente: no hay despliegue |
 | 4 | Detección en ejecución con Falco o Wazuh | Pendiente |
-| 5 | Priorización con EPSS y KEV | Parcial: vulncore los muestra; falta usarlos para decidir qué bloquea |
+| 5 | Priorización con EPSS y KEV | Hecho en la puerta de Trivy; vulncore solo los muestra |

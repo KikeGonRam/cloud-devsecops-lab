@@ -5,6 +5,7 @@
 | Gitleaks | A07 | CICD-SEC-6 | Proteger, Detectar | Secret Manager para guardar el secreto |
 | Semgrep | A03, A05 | | Detectar | Paso de Cloud Build |
 | Trivy y SBOM | A06 | CICD-SEC-3 | Identificar, Detectar | Artifact Analysis |
+| EPSS y KEV | A06 | | Identificar | Security Command Center |
 | Checkov | A05, A01 | | Proteger | Políticas de la organización |
 | OIDC | A07 | CICD-SEC-2 | Proteger | Workload Identity Federation |
 | Red privada y grupos | A01 | | Proteger | VPC y reglas de firewall |

@@ -9,6 +9,8 @@ semgrep:
 trivy:
   CVE-2023-30861: "VULN-07 Flask antiguo, fuga de la cookie de sesión"
   CVE-2023-25577: "VULN-07 Werkzeug antiguo, denegación de servicio"
+riesgo:
+  CVE-2011-3389: "Gravedad baja, pero EPSS muy alto: BEAST contra TLS 1.0"
 checkov:
   CKV_AWS_24: "IAC-02 SSH abierto a internet"
   CKV_AWS_20: "IAC-01 bucket S3 legible por cualquiera"

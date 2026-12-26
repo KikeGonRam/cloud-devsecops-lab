@@ -6,8 +6,9 @@ import subprocess
 import sys
 from collections.abc import Sequence
 from datetime import date
+from pathlib import Path
 
-from laboratorio import docker, escaneres, excepciones, expectativas, informes
+from laboratorio import docker, escaneres, excepciones, expectativas, informes, riesgo
 
 CONFIG = docker.RAIZ / "config"
 
@@ -20,6 +21,17 @@ def _preparar(herramienta: str, version: str) -> None:
         docker.levantar(version)
 
 
+def _sin_riesgo(informe: Path) -> bool:
+    try:
+        fallos = riesgo.evaluar(informe)
+    except riesgo.FuenteNoDisponible as error:
+        print(f"No se pudo consultar EPSS o KEV, así que no se aprueba: {error}")
+        return False
+    for fallo in fallos:
+        print(f"  bloquea    {fallo}")
+    return not fallos
+
+
 def puerta(herramienta: str, linea_base: str | None = None) -> int:
     """Escanea la versión segura. Distinto de cero significa hallazgos."""
     if herramienta == "trivy":
@@ -28,6 +40,8 @@ def puerta(herramienta: str, linea_base: str | None = None) -> int:
             print("Excepciones inválidas:", *problemas, sep="\n  ")
             return 1
     _preparar(herramienta, "segura")
+    # Un informe de una corrida anterior no debe decidir esta.
+    (docker.INFORMES / escaneres.INFORME_RIESGO).unlink(missing_ok=True)
     codigos = []
     for argumentos in escaneres.PUERTA[herramienta]:
         extra = [f"--baseline-commit={linea_base}"] if linea_base and herramienta == "semgrep" else []
@@ -36,8 +50,28 @@ def puerta(herramienta: str, linea_base: str | None = None) -> int:
     if herramienta == "checkov" and sarif.exists():
         informes.quitar_suprimidos(sarif)
     aprobado = not any(codigos)
+    if herramienta == "trivy" and codigos[-1] == 0:
+        aprobado = _sin_riesgo(docker.INFORMES / escaneres.INFORME_RIESGO) and aprobado
     print(f"[{'APROBADO' if aprobado else 'BLOQUEADO'}] puerta {herramienta}")
     return 0 if aprobado else 1
+
+
+def _demo_riesgo(informe: Path) -> bool:
+    """El caso que la gravedad sola dejaría pasar."""
+    try:
+        fallos = riesgo.evaluar(informe)
+    except riesgo.FuenteNoDisponible as error:
+        print(f"[ERROR] no se pudo consultar EPSS o KEV: {error}")
+        return False
+    solo_riesgo = [f for f in fallos if f.gravedad not in riesgo.GRAVES]
+    for fallo in solo_riesgo:
+        print(f"  por riesgo {fallo}")
+    print(f"  bloquean {len(fallos)}: {len(solo_riesgo)} solo por EPSS o KEV")
+    esperadas = expectativas.cargar(CONFIG / "detecciones-esperadas.yml", "riesgo")
+    faltantes = expectativas.comparar(esperadas, {f.cve for f in solo_riesgo}).faltantes
+    for cve, motivo in faltantes.items():
+        print(f"  NO VISTO   {cve}: {motivo}")
+    return not faltantes
 
 
 def demo(herramienta: str) -> int:
@@ -53,6 +87,8 @@ def demo(herramienta: str) -> int:
 
     hallazgos = informes.leer_hallazgos(herramienta, informe)
     esperadas = expectativas.cargar(CONFIG / "detecciones-esperadas.yml", herramienta)
+    if herramienta == "trivy" and not _demo_riesgo(informe):
+        return 1
     resultado = expectativas.comparar(esperadas, hallazgos)
     for regla, motivo in resultado.encontrados.items():
         print(f"  detectado  {regla}: {motivo}")
