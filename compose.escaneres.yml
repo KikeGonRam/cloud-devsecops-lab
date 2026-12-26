@@ -50,6 +50,21 @@ services:
       - ./informes:/zap/wrk
       - ./config/zap-reglas.conf:/zap/wrk/zap-reglas.conf:ro
 
+  # Ve las llamadas al sistema de todo el equipo con eBPF. Recibe solo los permisos
+  # que necesita: sin modo privilegiado y sin acceso al socket de Docker.
+  falco:
+    profiles: [escaneres]
+    image: falcosecurity/falco:0.45.2@sha256:1562a643953f938e02f47319b5214d93a235f11f646d60e9b8a516fd5a64698e
+    command: [/usr/bin/falco, -r, /etc/falco/laboratorio.yaml, -o, json_output=true, -o, webserver.enabled=false]
+    cap_drop: [ALL]
+    cap_add: [SYS_ADMIN, SYS_RESOURCE, SYS_PTRACE]
+    security_opt: ["apparmor:unconfined"]
+    network_mode: none
+    read_only: true
+    volumes:
+      - ./config/falco-reglas.yaml:/etc/falco/laboratorio.yaml:ro
+      - /proc:/host/proc:ro
+
   vulncore:
     profiles: [escaneres]
     build:

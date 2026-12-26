@@ -1,4 +1,4 @@
-"""Órdenes: python -m laboratorio {puerta,demo,reglas,sbom,ataques,vulncore,tablero} ..."""
+"""Órdenes: python -m laboratorio {puerta,demo,reglas,sbom,ataques,vulncore,falco,tablero} ..."""
 
 import argparse
 import os
@@ -8,7 +8,7 @@ from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 
-from laboratorio import docker, escaneres, excepciones, expectativas, informes, riesgo, tablero
+from laboratorio import deteccion, docker, escaneres, excepciones, expectativas, informes, riesgo, tablero
 
 CONFIG = docker.RAIZ / "config"
 
@@ -153,6 +153,7 @@ def _analizador() -> argparse.ArgumentParser:
     ordenes.add_parser("sbom", help="genera el SBOM CycloneDX")
     ordenes.add_parser("ataques", help="ataca las dos versiones en ejecución")
     ordenes.add_parser("vulncore", help="escanea puertos y paquetes con vulncore")
+    ordenes.add_parser("falco", help="detecta los ataques mientras la app corre")
     t = ordenes.add_parser("tablero", help="reúne los informes en un DefectDojo local")
     t.add_argument("--cerrar", action="store_true", help="apaga el tablero y borra sus datos")
     t.add_argument("--completo", action="store_true", help="error si falta algún informe")
@@ -180,6 +181,8 @@ def main(argumentos: Sequence[str] | None = None) -> int:
             return ataques()
         case "vulncore":
             return vulncore()
+        case "falco":
+            return deteccion.vigilar()
         case "tablero":
             return tablero.cerrar() if opciones.cerrar else tablero.abrir(opciones.completo)
         case _:

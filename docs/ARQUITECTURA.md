@@ -10,7 +10,8 @@
 | `laboratorio` | Orquestador: ejecuta escáneres y evalúa sus informes |
 | `laboratorio/riesgo.py` | Decide qué vulnerabilidades bloquean por gravedad, EPSS o KEV |
 | `laboratorio/tablero.py`, `compose.tablero.yml` | DefectDojo local con los informes de los escáneres |
-| `config` | Reglas de Gitleaks y Semgrep, excepciones y detecciones esperadas |
+| `laboratorio/deteccion.py` | Ataca las dos versiones y compara lo que Falco ve en cada una |
+| `config` | Reglas de Gitleaks, Semgrep y Falco, excepciones y detecciones esperadas |
 | `vulncore` | Submódulo con el escáner propio en Rust y Go |
 | `compose.escaneres.yml` | Versión y digest de cada escáner |
 
@@ -58,7 +59,7 @@ flowchart TB
 | Workflow | Cuándo | Trabajos |
 | --- | --- | --- |
 | `devsecops-pr.yml` | Pull request y `main` | Pruebas, Gitleaks, Semgrep, Trivy y SBOM, Checkov y Terraform, actionlint y zizmor |
-| `dast-nightly.yml` | Cada noche o a mano | Ataques, OWASP ZAP, Vulncore, tablero de DefectDojo |
+| `dast-nightly.yml` | Cada noche o a mano | Ataques, OWASP ZAP, Vulncore, Falco, tablero de DefectDojo |
 | `publicar.yml` | A mano, solo desde `main` | Trivy, SBOM, publicación en GHCR, firma y verificación |
 
 Los trabajos no comparten permisos. Las acciones están fijadas por SHA y las imágenes por digest. Gitleaks, Semgrep y Checkov publican SARIF en la pestaña Security.

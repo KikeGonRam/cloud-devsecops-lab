@@ -13,6 +13,7 @@
 | actionlint y zizmor | A08 | CICD-SEC-4, CICD-SEC-5 | Proteger | |
 | Cosign | A08 | CICD-SEC-9 | Proteger | Binary Authorization |
 | OWASP ZAP | A05, A03 | | Detectar | Web Security Scanner |
+| Falco | A03, A09 | CICD-SEC-10 | Detectar | Container Threat Detection |
 | Vulncore | A06 | | Identificar, Detectar | VM Manager |
 
 Las funciones Responder y Recuperar del NIST CSF no están cubiertas: el laboratorio no opera un servicio real.
