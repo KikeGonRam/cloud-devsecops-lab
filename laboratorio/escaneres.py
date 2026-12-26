@@ -87,6 +87,8 @@ PUERTA = {
             "zap-segura.json",
             "-r",
             "zap-segura.html",
+            "-x",
+            "zap-segura.xml",
         ],
     ],
 }
@@ -144,6 +146,8 @@ DEMO = {
             "demo-zap.json",
             "-r",
             "demo-zap.html",
+            "-x",
+            "demo-zap.xml",
         ],
     ],
 }
