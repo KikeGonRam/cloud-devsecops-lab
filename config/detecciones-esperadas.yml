@@ -17,6 +17,10 @@ checkov:
   CKV_AWS_53: "IAC-01 sin bloqueo de ACL públicas"
   CKV_AWS_382: "IAC-02 salida sin restricciones"
   CKV_AWS_286: "IAC-03 política que permite escalar privilegios"
+falco:
+  Shell lanzada por la app web: "VULN-05 la inyección abre una shell"
+  Lectura de contraseñas del sistema: "VULN-05 y VULN-08, el proceso es root y lee /etc/shadow"
+  Archivo nuevo junto al código: "VULN-08 el sistema de archivos permite escribir"
 zap:
   "10038": "VULN-03 falta Content-Security-Policy"
   "10021": "VULN-03 falta X-Content-Type-Options"

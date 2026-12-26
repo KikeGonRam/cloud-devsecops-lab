@@ -1,0 +1,33 @@
+# Reglas propias de Falco: lo que una app web no debería hacer nunca en ejecución.
+# Los nombres se comprueban en detecciones-esperadas.yml.
+
+- macro: en_contenedor
+  condition: (container.id != host and container.id != "")
+
+- rule: Shell lanzada por la app web
+  desc: Un proceso de Python abre una shell, típico de una inyección de comandos
+  condition: >
+    evt.type in (execve, execveat) and en_contenedor
+    and proc.name in (sh, bash, dash, ash)
+    and (proc.pname startswith python or proc.pname startswith gunicorn)
+  output: "Shell lanzada por la app (padre=%proc.pname orden=%proc.cmdline usuario=%user.uid contenedor=%container.id)"
+  priority: CRITICAL
+  tags: [mitre_execution, T1059.004]
+
+- rule: Lectura de contraseñas del sistema
+  desc: Un proceso del contenedor abre /etc/shadow
+  condition: >
+    evt.type in (open, openat, openat2) and evt.is_open_read = true and fd.num >= 0 and en_contenedor
+    and fd.name in (/etc/shadow, /etc/gshadow)
+  output: "Lectura de contraseñas (archivo=%fd.name orden=%proc.cmdline contenedor=%container.id)"
+  priority: CRITICAL
+  tags: [mitre_credential_access, T1003.008]
+
+- rule: Archivo nuevo junto al código
+  desc: Alguien escribe en la carpeta de la app, que no cambia después de desplegar
+  condition: >
+    evt.type in (open, openat, openat2, creat) and evt.is_open_write = true and fd.num >= 0 and en_contenedor
+    and fd.name startswith /srv/
+  output: "Escritura junto al código (archivo=%fd.name orden=%proc.cmdline contenedor=%container.id)"
+  priority: ERROR
+  tags: [mitre_persistence, T1505.003]

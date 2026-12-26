@@ -8,5 +8,5 @@
 | 3 | SBOM CycloneDX y auditoría del pipeline | Hecho |
 | 3 | Firma de la imagen y del SBOM con Cosign | Hecho |
 | 3 | Verificar la firma al desplegar | Pendiente: no hay despliegue |
-| 4 | Detección en ejecución con Falco o Wazuh | Pendiente |
+| 4 | Detección en ejecución con Falco | Hecho; avisa, pero no detiene el ataque |
 | 5 | Priorización con EPSS y KEV | Hecho en la puerta de Trivy; vulncore solo los muestra |

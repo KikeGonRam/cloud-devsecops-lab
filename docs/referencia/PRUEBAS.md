@@ -6,7 +6,7 @@ Resultados del 25 de diciembre de 2026 en Windows 11 con Docker Desktop.
 
 | Nivel | Carpeta | Qué cubre | Resultado |
 | --- | --- | --- | --- |
-| Unitarias | `tests/ut` | Validación, servicios, orquestador y excepciones | 89 pruebas entre los dos niveles, 98 % de cobertura |
+| Unitarias | `tests/ut` | Validación, servicios, orquestador y excepciones | 95 pruebas entre los dos niveles, 98 % de cobertura |
 | Integración | `tests/sit` | Peticiones HTTP completas a la app segura | Incluidas arriba |
 | Aceptación | `tests/uat` | El mismo ataque contra los dos contenedores | 5 de 5 |
 | Terraform | `terraform-secure/pruebas` | Confianza OIDC, buckets, red y validaciones | 5 de 5, con proveedor simulado |
@@ -22,6 +22,7 @@ Resultados del 25 de diciembre de 2026 en Windows 11 con Docker Desktop.
 | zizmor 1.33.1 | Sin hallazgos | No aplica |
 | actionlint | Sin hallazgos | No aplica |
 | Trivy 0.77.0 | 0 altas o críticas, tras una corrección real | 363 avisos distintos: 86 altos o críticos y 2 leves que bloquean por EPSS |
+| Falco 0.45.2 | Sin avisos ante los mismos ataques | 3 de 3 reglas |
 | Vulncore (commit bfaf689) | Solo el puerto 5050 abierto | Puerto 5050 y 94 avisos de paquetes (55 CVE distintos), 46 altos |
 
 ## Un hallazgo real
@@ -59,6 +60,7 @@ Esa comprobación encontró un error: la etiqueta `main` apuntaba a un envoltori
 ## Límites
 
 - Terraform no se ha aplicado en una cuenta real. El flujo OIDC está probado solo como configuración.
+- Falco avisa, pero no detiene el ataque ni envía el aviso a nadie. Tres reglas no cubren todo lo que haría un atacante.
 - ZAP ejecuta el análisis pasivo (*baseline*); no lanza ataques activos. Esos ataques los cubre `tests/uat`.
 - Trivy se probó con una base de vulnerabilidades del 23 de diciembre de 2026, sin conexión. En CI descarga la del día y puede encontrar avisos nuevos.
 - Vulncore informa, pero no bloquea por hallazgos. Los CVE sin parche de Debian 11 pueden faltar, porque OSV ya no incluye esa versión en los registros revisados. Si no puede consultar OSV, termina con error y la corrida nocturna falla.

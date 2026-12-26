@@ -15,10 +15,11 @@ flowchart LR
   T --> K[Checkov<br/>infraestructura]
   K --> Z[OWASP ZAP<br/>app en ejecución]
   Z --> V[Vulncore<br/>puertos y paquetes]
+  V --> F[Falco<br/>ataques en ejecución]
   classDef rapido fill:#1d4e63,stroke:#5bb4d4,color:#fff
   classDef noche fill:#4b3a6b,stroke:#a78bd6,color:#fff
   class C,G,S,T,K rapido
-  class Z,V noche
+  class Z,V,F noche
 ```
 
 Azul: en cada pull request. Morado: cada noche. En CI los controles de cada grupo corren en paralelo.

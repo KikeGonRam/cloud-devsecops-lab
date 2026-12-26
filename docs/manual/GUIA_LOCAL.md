@@ -27,6 +27,7 @@ La primera ejecución descarga las imágenes de los escáneres, varios GB en tot
 | `python -m laboratorio ataques` | Lanza los ataques contra las dos versiones |
 | `python -m laboratorio sbom` | Genera `informes/sbom.cdx.json` |
 | `python -m laboratorio vulncore` | Escanea puertos y paquetes con vulncore |
+| `python -m laboratorio falco` | Ataca las dos versiones mientras Falco vigila; avisos en `informes/falco.jsonl` |
 | `python -m laboratorio tablero` | Reúne los informes en un DefectDojo local |
 | `python -m laboratorio detener` | Apaga los contenedores |
 

@@ -29,6 +29,23 @@ def ejecutar(servicio: str, argumentos: list[str], silencioso: bool = False) -> 
     return compose("run", "--rm", "--no-deps", "-T", servicio, *argumentos, silencioso=silencioso)
 
 
+def _capturar(*argumentos: str) -> str:
+    orden = ["docker", "compose", "-f", "compose.yml", "-f", "compose.escaneres.yml", *argumentos]
+    resultado = subprocess.run(  # noqa: S603
+        orden, cwd=RAIZ, env=_entorno(), capture_output=True, encoding="utf-8", errors="replace", check=False
+    )
+    exigir(resultado.returncode, f"docker compose {argumentos[0]}: {resultado.stderr.strip()}")
+    return resultado.stdout
+
+
+def registro(servicio: str) -> str:
+    return _capturar("logs", "--no-color", "--no-log-prefix", servicio)
+
+
+def identificador(servicio: str) -> str:
+    return _capturar("ps", "--quiet", "--no-trunc", servicio).strip()
+
+
 def exigir(codigo: int, accion: str) -> None:
     if codigo != 0:
         raise SystemExit(f"Falló: {accion}")
@@ -46,7 +63,7 @@ def levantar(version: str) -> None:
 
 
 def detener() -> None:
-    compose("--profile", "vulnerable", "down", "--remove-orphans")
+    compose("--profile", "vulnerable", "--profile", "escaneres", "down", "--remove-orphans")
 
 
 def exportar_imagen(version: str, archivo: str) -> None:

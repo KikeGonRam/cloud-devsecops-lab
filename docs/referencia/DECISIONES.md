@@ -38,6 +38,16 @@ EPSS y KEV solo añaden bloqueos. Un EPSS bajo no perdona un fallo grave: para e
 
 Si no se puede consultar EPSS o KEV, la puerta no aprueba. Cuando la imagen no tiene ningún CVE, no hace falta consultarlos.
 
+## Falco con los permisos justos
+
+Los demás controles miran antes de desplegar. Falco mira mientras la app corre y avisa cuando un proceso hace algo que la app nunca necesita: abrir una shell, leer `/etc/shadow` o escribir junto al código.
+
+- **Reglas propias, no las de serie.** Son tres, ligadas a los fallos del laboratorio.
+- **Sin modo privilegiado ni socket de Docker.** El socket daría control total del equipo solo para mostrar el nombre del contenedor; se compara su identificador. Aun así necesita `SYS_ADMIN`, porque eBPF observa todo el kernel.
+- **El silencio también se prueba.** Las dos versiones reciben el mismo ataque en la misma corrida. La segura solo se aprueba si Falco detectó todo en la vulnerable.
+
+La regla de la shell salta también con un uso normal de la versión vulnerable: esa app abre una shell en cada consulta, y ese es justo el fallo.
+
 ## Un tablero que empieza de cero
 
 DefectDojo corre solo en local y no conserva datos. Así no hay contraseñas que guardar: cada arranque crea las suyas. A cambio, no sirve para seguir un hallazgo a lo largo del tiempo; el historial está en la pestaña Security de GitHub.
