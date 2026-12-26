@@ -103,3 +103,14 @@ def test_si_no_arranca_lo_dice(monkeypatch):
     monkeypatch.setattr(tablero, "_ESPERA_MAXIMA", -1)
     with pytest.raises(SystemExit, match="no respondió"):
         tablero._esperar()
+
+
+def test_completo_falla_si_falta_un_informe(dojo, tmp_path):
+    for informe in tablero.INFORMES:
+        ruta = tmp_path / informe.archivo
+        ruta.parent.mkdir(exist_ok=True)
+        ruta.write_text("{}")
+    assert cli.main(["tablero", "--completo"]) == 0
+    ruta.unlink()
+    assert cli.main(["tablero"]) == 0
+    assert cli.main(["tablero", "--completo"]) == 1

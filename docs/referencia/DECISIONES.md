@@ -38,6 +38,12 @@ EPSS y KEV solo añaden bloqueos. Un EPSS bajo no perdona un fallo grave: para e
 
 Si no se puede consultar EPSS o KEV, la puerta no aprueba. Cuando la imagen no tiene ningún CVE, no hace falta consultarlos.
 
+## Un tablero que empieza de cero
+
+DefectDojo corre solo en local y no conserva datos. Así no hay contraseñas que guardar: cada arranque crea las suyas. A cambio, no sirve para seguir un hallazgo a lo largo del tiempo; el historial está en la pestaña Security de GitHub.
+
+Un informe de la versión vulnerable que importa cero hallazgos es un error: significa que DefectDojo no supo leerlo.
+
 ## Mismas órdenes en local y en CI
 
 Los controles se ejecutan con `python -m laboratorio`. Un fallo de CI se reproduce con la misma orden y la misma imagen.

@@ -40,8 +40,9 @@ def puerta(herramienta: str, linea_base: str | None = None) -> int:
             print("Excepciones inválidas:", *problemas, sep="\n  ")
             return 1
     _preparar(herramienta, "segura")
-    # Un informe de una corrida anterior no debe decidir esta.
-    (docker.INFORMES / escaneres.INFORME_RIESGO).unlink(missing_ok=True)
+    if herramienta == "trivy":
+        # Un informe de una corrida anterior no debe decidir esta.
+        (docker.INFORMES / escaneres.INFORME_RIESGO).unlink(missing_ok=True)
     codigos = []
     for argumentos in escaneres.PUERTA[herramienta]:
         extra = [f"--baseline-commit={linea_base}"] if linea_base and herramienta == "semgrep" else []
@@ -154,6 +155,7 @@ def _analizador() -> argparse.ArgumentParser:
     ordenes.add_parser("vulncore", help="escanea puertos y paquetes con vulncore")
     t = ordenes.add_parser("tablero", help="reúne los informes en un DefectDojo local")
     t.add_argument("--cerrar", action="store_true", help="apaga el tablero y borra sus datos")
+    t.add_argument("--completo", action="store_true", help="error si falta algún informe")
     ordenes.add_parser("detener", help="apaga los contenedores del laboratorio")
     return analizador
 
@@ -179,7 +181,7 @@ def main(argumentos: Sequence[str] | None = None) -> int:
         case "vulncore":
             return vulncore()
         case "tablero":
-            return tablero.cerrar() if opciones.cerrar else tablero.abrir()
+            return tablero.cerrar() if opciones.cerrar else tablero.abrir(opciones.completo)
         case _:
             docker.detener()
             return 0

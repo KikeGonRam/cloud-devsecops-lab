@@ -98,7 +98,7 @@ def _importar(informe: Informe, ruta: Path, token: str) -> int:
     return respuesta["statistics"]["after"]["total"]["total"]
 
 
-def abrir() -> int:
+def abrir(completo: bool = False) -> int:
     """Levanta un tablero nuevo e importa los informes que existan."""
     presentes = [i for i in INFORMES if (docker.INFORMES / i.archivo).exists()]
     if not presentes:
@@ -117,6 +117,7 @@ def abrir() -> int:
     for informe in INFORMES:
         nombre = f"{informe.version:<10} {informe.archivo}"
         if informe not in presentes:
+            fallos += completo
             print(f"  no existe  {nombre}")
             continue
         try:

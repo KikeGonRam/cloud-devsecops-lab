@@ -6,7 +6,7 @@ Resultados del 25 de diciembre de 2026 en Windows 11 con Docker Desktop.
 
 | Nivel | Carpeta | Qué cubre | Resultado |
 | --- | --- | --- | --- |
-| Unitarias | `tests/ut` | Validación, servicios, orquestador y excepciones | 79 pruebas entre los dos niveles, 98 % de cobertura |
+| Unitarias | `tests/ut` | Validación, servicios, orquestador y excepciones | 89 pruebas entre los dos niveles, 98 % de cobertura |
 | Integración | `tests/sit` | Peticiones HTTP completas a la app segura | Incluidas arriba |
 | Aceptación | `tests/uat` | El mismo ataque contra los dos contenedores | 5 de 5 |
 | Terraform | `terraform-secure/pruebas` | Confianza OIDC, buckets, red y validaciones | 5 de 5, con proveedor simulado |
@@ -33,6 +33,12 @@ La primera corrida de Trivy bloqueó la versión *segura*. La base Alpine, aunqu
 En la imagen vulnerable, CVE-2011-3389 tiene gravedad baja, pero EPSS le daba un 73 % el 25 de diciembre de 2026. Antes pasaba la puerta; ahora bloquea. La demo exige que se detecte.
 
 Ninguno de los avisos figuraba en KEV, así que ese caso solo está cubierto por las pruebas unitarias.
+
+## El tablero
+
+La primera corrida en GitHub importó en DefectDojo los cinco informes de la versión vulnerable: 1 hallazgo de Gitleaks, 9 de Semgrep, 694 de Trivy, 27 de Checkov y 5 de ZAP. Trivy suma más que sus avisos distintos porque DefectDojo cuenta cada paquete afectado.
+
+También descubrió un error: las demás puertas borraban el informe de Trivy de la versión segura. Se corrigió, y la corrida nocturna ahora falla si falta algún informe.
 
 ## La puerta bloquea
 

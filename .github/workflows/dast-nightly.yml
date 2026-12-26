@@ -74,7 +74,7 @@ jobs:
       - uses: ./.github/actions/entorno
       - run: python -m laboratorio demo todas
       - run: python -m laboratorio puerta todas
-      - run: python -m laboratorio tablero
+      - run: python -m laboratorio tablero --completo
       - name: Registros si algo falla
         if: failure()
         run: docker ps -aq --filter label=com.docker.compose.project=cloud-devsecops-lab-tablero | xargs -r -n1 docker logs --tail 60
