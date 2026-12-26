@@ -38,6 +38,12 @@ En una copia se introdujeron a la vez los fallos de la [demostración con PR](..
 | SSH abierto a internet | Checkov bloquea: `CKV_AWS_24` |
 | Llave en el código | Gitleaks bloquea |
 
+## La firma publicada
+
+La primera publicación firmó la imagen y su SBOM desde GitHub. Verificada desde otro equipo y sin credenciales, Cosign acepta la identidad del workflow y rechaza una falsa.
+
+Esa comprobación encontró un error: la etiqueta `main` apuntaba a un envoltorio sin firmar. Ahora el workflow también verifica `main` antes de terminar.
+
 ## Límites
 
 - Terraform no se ha aplicado en una cuenta real. El flujo OIDC está probado solo como configuración.
@@ -45,4 +51,3 @@ En una copia se introdujeron a la vez los fallos de la [demostración con PR](..
 - Trivy se probó con una base de vulnerabilidades del 23 de diciembre de 2026, sin conexión. En CI descarga la del día y puede encontrar avisos nuevos.
 - Vulncore informa, pero no bloquea por hallazgos. Los CVE sin parche de Debian 11 pueden faltar, porque OSV ya no incluye esa versión en los registros revisados. Si no puede consultar OSV, termina con error y la corrida nocturna falla.
 - Los workflows ya corren en GitHub. La primera ejecución falló porque el ejecutor no trae Terraform y el archivo de bloqueo solo tenía el hash de Windows; se corrigió en el PR 7.
-- Cosign se probó en un registro local con una llave temporal: acepta la firma y el SBOM, y rechaza otra llave. La firma sin llaves solo puede probarse al publicar desde `main`.

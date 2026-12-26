@@ -60,5 +60,9 @@ jobs:
           fi
       - name: Mover la etiqueta main a la imagen verificada
         run: |
-          docker buildx imagetools create --tag "$IMAGEN:main" "$REFERENCIA"
+          # Con "imagetools create" el digest cambiaba y main quedaba sin firma.
+          docker tag cloud-devsecops-lab/segura:local "$IMAGEN:main"
+          docker push "$IMAGEN:main"
+          cosign verify --certificate-identity "$IDENTIDAD" \
+            --certificate-oidc-issuer "$EMISOR" "$IMAGEN:main" > /dev/null
           echo "Imagen firmada: \`$REFERENCIA\`" >> "$GITHUB_STEP_SUMMARY"
