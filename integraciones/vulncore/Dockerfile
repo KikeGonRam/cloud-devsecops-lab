@@ -1,6 +1,6 @@
 # Compila solo el motor en Rust de vulncore (submódulo fijado por commit).
 FROM rust:1-alpine@sha256:1906bb6dd3d6de828a5b0707f06fb35c1f1de4e79c3bceb0193df54e7caa6d32 AS motor
-RUN apk add --no-cache musl-dev openssl-dev openssl-libs-static pkgconf
+RUN apk add --no-cache musl-dev
 WORKDIR /motor
 COPY vulncore/scanner/ ./
 RUN cargo build --release
