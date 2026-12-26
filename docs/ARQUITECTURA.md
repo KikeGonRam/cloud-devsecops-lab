@@ -57,6 +57,7 @@ flowchart TB
 | --- | --- | --- |
 | `devsecops-pr.yml` | Pull request y `main` | Pruebas, Gitleaks, Semgrep, Trivy y SBOM, Checkov y Terraform, actionlint y zizmor |
 | `dast-nightly.yml` | Cada noche o a mano | Ataques, OWASP ZAP, Vulncore |
+| `publicar.yml` | A mano, solo desde `main` | Trivy, SBOM, publicación en GHCR, firma y verificación |
 
 Los trabajos no comparten permisos. Las acciones están fijadas por SHA y las imágenes por digest. Gitleaks, Semgrep y Checkov publican SARIF en la pestaña Security.
 

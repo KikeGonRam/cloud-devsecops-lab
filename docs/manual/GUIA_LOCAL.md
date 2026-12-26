@@ -41,6 +41,16 @@ docker compose --profile vulnerable up --build
 
 La segura queda en <http://127.0.0.1:5050> y la vulnerable en <http://127.0.0.1:5051>. Los puertos solo se publican en tu equipo.
 
+## Verificar la imagen publicada
+
+Disponible después de la primera publicación. Con [Cosign](https://docs.sigstore.dev/cosign/system_config/installation/) instalado:
+
+```bash
+cosign verify ghcr.io/kikegonram/cloud-devsecops-lab:main --certificate-identity https://github.com/KikeGonRam/cloud-devsecops-lab/.github/workflows/publicar.yml@refs/heads/main --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Termina con error si la imagen no salió de ese workflow en `main`.
+
 ## Terraform
 
 ```bash
