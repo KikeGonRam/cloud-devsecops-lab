@@ -1,0 +1,64 @@
+name: Publicar imagen firmada
+
+# A mano: publicar hace visible la imagen y la firma queda en un registro público.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false # no cortar una publicación a medias
+
+jobs:
+  publicar:
+    name: Publicar, firmar y verificar
+    # La identidad de la firma incluye la rama: solo vale main.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read # descargar el código
+      packages: write # publicar en ghcr.io
+      id-token: write # firmar con la identidad del workflow, sin llaves guardadas
+    env:
+      IMAGEN: ghcr.io/kikegonram/cloud-devsecops-lab
+      EMISOR: https://token.actions.githubusercontent.com
+      IDENTIDAD: https://github.com/${{ github.workflow_ref }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/entorno
+      - run: python -m laboratorio puerta trivy
+      - run: python -m laboratorio sbom
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Publicar con la etiqueta del commit
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker tag cloud-devsecops-lab/segura:local "$IMAGEN:$GITHUB_SHA"
+          docker push "$IMAGEN:$GITHUB_SHA"
+          digest=$(docker buildx imagetools inspect "$IMAGEN:$GITHUB_SHA" --format '{{.Manifest.Digest}}')
+          echo "REFERENCIA=$IMAGEN@$digest" >> "$GITHUB_ENV"
+      - name: Firmar la imagen y su SBOM
+        run: |
+          cosign sign --yes "$REFERENCIA"
+          cosign attest --yes --type cyclonedx --predicate informes/sbom.cdx.json "$REFERENCIA"
+      - name: Verificar la firma y el SBOM
+        run: |
+          quien=(--certificate-identity "$IDENTIDAD" --certificate-oidc-issuer "$EMISOR")
+          cosign verify "${quien[@]}" "$REFERENCIA" > /dev/null
+          cosign verify-attestation --type cyclonedx "${quien[@]}" "$REFERENCIA" > /dev/null
+      - name: Comprobar que se rechaza otra identidad
+        run: |
+          if cosign verify --certificate-identity "$IDENTIDAD-falsa" \
+            --certificate-oidc-issuer "$EMISOR" "$REFERENCIA" > /dev/null; then
+            echo "::error::Cosign aceptó una identidad que no firmó la imagen"
+            exit 1
+          fi
+      - name: Mover la etiqueta main a la imagen verificada
+        run: |
+          docker buildx imagetools create --tag "$IMAGEN:main" "$REFERENCIA"
+          echo "Imagen firmada: \`$REFERENCIA\`" >> "$GITHUB_STEP_SUMMARY"

@@ -26,7 +26,15 @@ Trivy bloquea también vulnerabilidades altas o críticas sin parche. Obliga a d
 
 ## Mismas órdenes en local y en CI
 
-Los workflows solo llaman a `python -m laboratorio`. Un fallo de CI se reproduce con la misma orden y la misma imagen.
+Los controles se ejecutan con `python -m laboratorio`. Un fallo de CI se reproduce con la misma orden y la misma imagen.
+
+## Firma sin llaves guardadas
+
+Cosign firma con la identidad del workflow, que GitHub acredita por OIDC. No hay una llave privada que guardar o que se pueda filtrar. La verificación exige el repositorio, el workflow y la rama exactos.
+
+Cada firma queda en Rekor, un registro público que no permite borrar. Por eso se publica a mano y no en cada cambio.
+
+Después de firmar, el workflow comprueba que Cosign rechaza una identidad distinta, igual que las demos comprueban a los escáneres.
 
 ## AWS para la infraestructura
 
