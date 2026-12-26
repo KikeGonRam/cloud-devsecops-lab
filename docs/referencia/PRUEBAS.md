@@ -22,7 +22,7 @@ Resultados del 25 de diciembre de 2026 en Windows 11 con Docker Desktop.
 | zizmor 1.33.1 | Sin hallazgos | No aplica |
 | actionlint | Sin hallazgos | No aplica |
 | Trivy 0.77.0 | 0 altas o críticas, tras una corrección real | 86 CVE altos o críticos distintos |
-| Vulncore (commit b19ef92) | Solo el puerto 5050 abierto | Puerto 5050 y 94 avisos de paquetes (55 CVE distintos), 46 altos |
+| Vulncore (commit bfaf689) | Solo el puerto 5050 abierto | Puerto 5050 y 94 avisos de paquetes (55 CVE distintos), 46 altos |
 
 ## Un hallazgo real
 
