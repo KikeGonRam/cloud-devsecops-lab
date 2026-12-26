@@ -41,6 +41,18 @@ Cada escáner corre en dos modos. La **puerta** revisa la versión segura y bloq
 | Aplicación | [`app/vulnerable`](app/vulnerable) | [`app/segura`](app/segura) |
 | Infraestructura | [`terraform-insecure-demo`](terraform-insecure-demo) | [`terraform-secure`](terraform-secure) |
 
+## Imagen firmada
+
+La versión segura se publica en [GitHub Packages](https://github.com/KikeGonRam/cloud-devsecops-lab/pkgs/container/cloud-devsecops-lab), firmada con Cosign junto con su lista de componentes (SBOM). No hay llaves guardadas: firma la identidad del [workflow](.github/workflows/publicar.yml). Para comprobarlo:
+
+```bash
+cosign verify ghcr.io/kikegonram/cloud-devsecops-lab:main \
+  --certificate-identity https://github.com/KikeGonRam/cloud-devsecops-lab/.github/workflows/publicar.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
+
+Falla si la imagen no salió de ese workflow en `main`. Las [decisiones técnicas](docs/referencia/DECISIONES.md#firma-sin-llaves-guardadas) explican el porqué.
+
 ## Probarlo en local
 
 Requiere Git, Docker con Compose y Python 3.14.
