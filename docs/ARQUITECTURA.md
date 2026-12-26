@@ -8,6 +8,7 @@
 | `app/vulnerable` | La misma función con fallos intencionales |
 | `terraform-secure`, `terraform-insecure-demo` | Infraestructura AWS corregida y antipatrones |
 | `laboratorio` | Orquestador: ejecuta escáneres y evalúa sus informes |
+| `laboratorio/riesgo.py` | Decide qué vulnerabilidades bloquean por gravedad, EPSS o KEV |
 | `config` | Reglas de Gitleaks y Semgrep, excepciones y detecciones esperadas |
 | `vulncore` | Submódulo con el escáner propio en Rust y Go |
 | `compose.escaneres.yml` | Versión y digest de cada escáner |

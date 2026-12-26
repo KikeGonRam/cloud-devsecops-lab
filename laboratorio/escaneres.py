@@ -6,6 +6,8 @@
 
 IMAGENES = {"segura": "imagen-segura.tar", "vulnerable": "imagen-vulnerable.tar"}
 
+INFORME_RIESGO = "trivy-riesgo.json"
+
 _REGLAS_SEMGREP = ["--config=config/semgrep-rules.yml", "--config=p/python", "--config=p/flask"]
 
 # -silent evita actualizar complementos: la versión probada es la de la imagen fijada.
@@ -47,6 +49,16 @@ PUERTA = {
             "--format=json",
             "--output=/informes/trivy.json",
             "--exit-code=1",
+            "--quiet",
+        ],
+        # Todas las gravedades: riesgo.py decide cuáles bloquean por EPSS o KEV.
+        [
+            "image",
+            f"--input=/informes/{IMAGENES['segura']}",
+            "--scanners=vuln",
+            "--ignorefile=config/trivy-ignore.yaml",
+            "--format=json",
+            f"--output=/informes/{INFORME_RIESGO}",
             "--quiet",
         ],
     ],
@@ -107,7 +119,6 @@ DEMO = {
             "image",
             f"--input=/informes/{IMAGENES['vulnerable']}",
             "--scanners=vuln",
-            "--severity=HIGH,CRITICAL",
             "--format=json",
             "--output=/informes/demo-trivy.json",
             "--quiet",

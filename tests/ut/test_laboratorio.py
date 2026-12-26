@@ -71,7 +71,8 @@ def test_linea_base_solo_llega_a_semgrep(ordenes):
 
 
 def test_prepara_imagen_y_servicio(ordenes):
-    registro, _ = ordenes
+    registro, estado = ordenes
+    estado["codigo"] = 1  # el escáner falla: no hay informe de riesgo que leer
     cli.main(["puerta", "trivy"])
     cli.main(["puerta", "zap"])
     assert ("exportar", "segura") in registro

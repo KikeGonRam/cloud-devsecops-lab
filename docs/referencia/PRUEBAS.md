@@ -6,7 +6,7 @@ Resultados del 25 de diciembre de 2026 en Windows 11 con Docker Desktop.
 
 | Nivel | Carpeta | Qué cubre | Resultado |
 | --- | --- | --- | --- |
-| Unitarias | `tests/ut` | Validación, servicios, orquestador y excepciones | 71 pruebas entre los dos niveles, 98 % de cobertura |
+| Unitarias | `tests/ut` | Validación, servicios, orquestador y excepciones | 79 pruebas entre los dos niveles, 98 % de cobertura |
 | Integración | `tests/sit` | Peticiones HTTP completas a la app segura | Incluidas arriba |
 | Aceptación | `tests/uat` | El mismo ataque contra los dos contenedores | 5 de 5 |
 | Terraform | `terraform-secure/pruebas` | Confianza OIDC, buckets, red y validaciones | 5 de 5, con proveedor simulado |
@@ -21,12 +21,18 @@ Resultados del 25 de diciembre de 2026 en Windows 11 con Docker Desktop.
 | OWASP ZAP 2.17.1 | 61 aprobadas, 0 avisos, 1 regla afinada | 5 tipos de alerta |
 | zizmor 1.33.1 | Sin hallazgos | No aplica |
 | actionlint | Sin hallazgos | No aplica |
-| Trivy 0.77.0 | 0 altas o críticas, tras una corrección real | 86 CVE altos o críticos distintos |
+| Trivy 0.77.0 | 0 altas o críticas, tras una corrección real | 363 avisos distintos: 86 altos o críticos y 2 leves que bloquean por EPSS |
 | Vulncore (commit bfaf689) | Solo el puerto 5050 abierto | Puerto 5050 y 94 avisos de paquetes (55 CVE distintos), 46 altos |
 
 ## Un hallazgo real
 
 La primera corrida de Trivy bloqueó la versión *segura*. La base Alpine, aunque reciente, traía dos CVE altos con parche: CVE-2026-124747 en busybox y CVE-2026-119586 en sqlite. Se corrigió con `apk upgrade` al construir la imagen y la puerta pasó sin excepciones.
+
+## Lo que la gravedad no ve
+
+En la imagen vulnerable, CVE-2011-3389 tiene gravedad baja, pero EPSS le daba un 73 % el 25 de diciembre de 2026. Antes pasaba la puerta; ahora bloquea. La demo exige que se detecte.
+
+Ninguno de los avisos figuraba en KEV, así que ese caso solo está cubierto por las pruebas unitarias.
 
 ## La puerta bloquea
 

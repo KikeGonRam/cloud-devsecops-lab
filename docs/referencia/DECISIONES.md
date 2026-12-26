@@ -24,6 +24,20 @@ Una supresión de Trivy necesita motivo y fecha, con un máximo de 90 días. Al 
 
 Trivy bloquea también vulnerabilidades altas o críticas sin parche. Obliga a decidir: cambiar de imagen base o registrar una excepción.
 
+## Bloquear también por riesgo
+
+La gravedad mide el daño posible, no si alguien lo aprovecha. Por eso la puerta de Trivy bloquea una vulnerabilidad si cumple una de estas condiciones:
+
+| Señal | Bloquea cuando |
+| --- | --- |
+| Gravedad | Es alta o crítica |
+| [KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) | CISA confirma que ya se usa en ataques reales |
+| [EPSS](https://www.first.org/epss/) | La probabilidad de explotación en 30 días es del 10 % o más |
+
+EPSS y KEV solo añaden bloqueos. Un EPSS bajo no perdona un fallo grave: para eso están las excepciones con caducidad. La salida ordena los fallos por urgencia: primero KEV y después EPSS.
+
+Si no se puede consultar EPSS o KEV, la puerta no aprueba. Cuando la imagen no tiene ningún CVE, no hace falta consultarlos.
+
 ## Mismas órdenes en local y en CI
 
 Los controles se ejecutan con `python -m laboratorio`. Un fallo de CI se reproduce con la misma orden y la misma imagen.
