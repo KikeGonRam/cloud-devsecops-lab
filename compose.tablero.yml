@@ -1,0 +1,66 @@
+# DefectDojo local para ver juntos los informes. Se usa con "python -m laboratorio tablero".
+# Sin volúmenes con nombre: cada arranque empieza de cero.
+name: cloud-devsecops-lab-tablero
+
+x-dojo: &dojo
+  image: defectdojo/defectdojo-django:3.6.100@sha256:e3e3efa4eae23a0d6208a4df87ef8666265360c3e3f6bd7fb7a50e8c293ea266
+  environment: &entorno
+    DD_DATABASE_URL: postgresql://defectdojo:${TABLERO_CLAVE_BD:?}@postgres:5432/defectdojo
+    DD_CELERY_BROKER_URL: redis://valkey:6379/0
+    DD_CACHE_URL: redis://valkey:6379/1
+    DD_SECRET_KEY: ${TABLERO_CLAVE_DJANGO:?}
+    DD_CREDENTIAL_AES_256_KEY: ${TABLERO_CLAVE_AES:?}
+    DD_ALLOWED_HOSTS: 127.0.0.1,localhost
+    DD_UWSGI_NUM_OF_PROCESSES: "2"
+    DD_UWSGI_NUM_OF_THREADS: "2"
+
+services:
+  nginx:
+    image: defectdojo/defectdojo-nginx:3.6.100@sha256:19fbc300b6c0e4af044435f8c7ac679c50fd44e1099cb49bf6377528204438ae
+    depends_on: [uwsgi]
+    environment:
+      DD_UWSGI_HOST: uwsgi
+      DD_UWSGI_PORT: "3031"
+    ports:
+      - "127.0.0.1:5052:8080"
+
+  uwsgi:
+    <<: *dojo
+    entrypoint: [/entrypoint-uwsgi.sh]
+    depends_on: &preparado
+      iniciar: { condition: service_completed_successfully }
+      valkey: { condition: service_started }
+
+  tareas:
+    <<: *dojo
+    entrypoint: [/entrypoint-celery-worker.sh]
+    depends_on: *preparado
+
+  iniciar:
+    <<: *dojo
+    entrypoint: [/entrypoint-initializer.sh]
+    environment:
+      <<: *entorno
+      DD_INITIALIZE: "true"
+      DD_ADMIN_USER: admin
+      DD_ADMIN_MAIL: admin@localhost.localdomain
+      DD_ADMIN_FIRST_NAME: Admin
+      DD_ADMIN_LAST_NAME: Laboratorio
+      DD_ADMIN_PASSWORD: ${TABLERO_CLAVE_ADMIN:?}
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  postgres:
+    image: postgres:18.6-alpine@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
+    environment:
+      POSTGRES_DB: defectdojo
+      POSTGRES_USER: defectdojo
+      POSTGRES_PASSWORD: ${TABLERO_CLAVE_BD:?}
+    healthcheck:
+      test: [CMD, pg_isready, --username=defectdojo, --host=127.0.0.1]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  valkey:
+    image: valkey/valkey:9.1.2-alpine@sha256:48332870af354a799964c0012ae1194a0bf2bf894eb508f945810596dc2d8d11

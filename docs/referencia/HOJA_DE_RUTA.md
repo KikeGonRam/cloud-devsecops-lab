@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | 1 | Contenedores, CI/CD e identidad Zero Trust | Hecho; sin desplegar en una nube real |
 | 2 | Secretos, SAST, SCA, IaC, DAST y STRIDE | Hecho |
-| 2 | Tablero único con DefectDojo | Pendiente; por ahora SARIF en GitHub |
+| 2 | Tablero único con DefectDojo | Hecho en local; se prueba cada noche |
 | 3 | SBOM CycloneDX y auditoría del pipeline | Hecho |
 | 3 | Firma de la imagen y del SBOM con Cosign | Hecho |
 | 3 | Verificar la firma al desplegar | Pendiente: no hay despliegue |

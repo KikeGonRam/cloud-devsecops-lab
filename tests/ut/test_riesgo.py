@@ -69,8 +69,8 @@ def trivy(monkeypatch, tmp_path, escribir):
     estado = {}
 
     def ejecutar(_servicio, argumentos, silencioso=False):
-        salida = next(a for a in argumentos if a.startswith("--output=")).rsplit("/", 1)[-1]
-        escribir(salida, **estado)
+        for salida in (a for a in argumentos if a.startswith("--output=")):
+            escribir(salida.rsplit("/", 1)[-1], **estado)
         return 0
 
     monkeypatch.setattr(docker, "INFORMES", tmp_path)
@@ -109,3 +109,10 @@ def test_la_demo_exige_el_caso_que_la_gravedad_no_ve(monkeypatch, fuentes, trivy
 def test_el_informe_de_riesgo_incluye_todas_las_gravedades():
     orden = next(o for o in escaneres.PUERTA["trivy"] if f"/{escaneres.INFORME_RIESGO}" in " ".join(o))
     assert not any(a.startswith("--severity") for a in orden)
+
+
+def test_las_demas_puertas_conservan_el_informe(fuentes, trivy, tmp_path):
+    trivy["CVE_1_NADA"] = "LOW"
+    cli.main(["puerta", "trivy"])
+    cli.main(["puerta", "actionlint"])
+    assert (tmp_path / escaneres.INFORME_RIESGO).exists()

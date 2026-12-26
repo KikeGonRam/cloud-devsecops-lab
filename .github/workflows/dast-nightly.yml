@@ -59,3 +59,22 @@ jobs:
           submodules: true
       - uses: ./.github/actions/entorno
       - run: python -m laboratorio vulncore
+
+  tablero:
+    name: Tablero (DefectDojo)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read # descargar el código
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # Gitleaks revisa todo el historial
+          persist-credentials: false
+      - uses: ./.github/actions/entorno
+      - run: python -m laboratorio demo todas
+      - run: python -m laboratorio puerta todas
+      - run: python -m laboratorio tablero --completo
+      - name: Registros si algo falla
+        if: failure()
+        run: docker ps -aq --filter label=com.docker.compose.project=cloud-devsecops-lab-tablero | xargs -r -n1 docker logs --tail 60
