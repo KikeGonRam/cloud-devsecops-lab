@@ -41,6 +41,12 @@ Cada escáner corre en dos modos. La **puerta** revisa la versión segura y bloq
 | Aplicación | [`app/vulnerable`](app/vulnerable) | [`app/segura`](app/segura) |
 | Infraestructura | [`terraform-insecure-demo`](terraform-insecure-demo) | [`terraform-secure`](terraform-secure) |
 
+## Un tablero para todo
+
+![DefectDojo con 717 hallazgos en la versión vulnerable y 1 en la segura](docs/assets/capturas/tablero.png)
+
+DefectDojo reúne en local los hallazgos de Gitleaks, Semgrep, Trivy, Checkov y ZAP. El único de la versión segura es un aviso de ZAP [revisado y aceptado](config/zap-reglas.conf). La [guía local](docs/manual/GUIA_LOCAL.md#ver-todo-en-un-tablero) explica cómo abrirlo.
+
 ## Imagen firmada
 
 La versión segura se publica en [GitHub Packages](https://github.com/KikeGonRam/cloud-devsecops-lab/pkgs/container/cloud-devsecops-lab), firmada con Cosign junto con su lista de componentes (SBOM). No hay llaves guardadas: firma la identidad del [workflow](.github/workflows/publicar.yml). Para comprobarlo:
