@@ -13,6 +13,7 @@ KEV = "https://raw.githubusercontent.com/cisagov/kev-data/develop/known_exploite
 
 UMBRAL_EPSS = 0.10
 GRAVES = {"HIGH", "CRITICAL"}
+_ORDEN_GRAVEDAD = {"UNKNOWN": 0, "LOW": 1, "MEDIUM": 2, "HIGH": 3, "CRITICAL": 4}
 _POR_CONSULTA = 100
 _INTENTOS = 3
 
@@ -61,14 +62,36 @@ def _epss(cves: list[str]) -> dict[str, float]:
     return puntajes
 
 
+def _gravedad_maxima(actual: str | None, nueva: str) -> str:
+    if actual is None:
+        return nueva
+    return nueva if _ORDEN_GRAVEDAD.get(nueva, 0) > _ORDEN_GRAVEDAD.get(actual, 0) else actual
+
+
+def otros_hallazgos_graves(informe: Path) -> list[str]:
+    """Secretos o fallos de configuración altos o críticos en un informe JSON de Trivy."""
+    datos = json.loads(informe.read_text(encoding="utf-8"))
+    hallazgos = []
+    for resultado in datos.get("Results") or []:
+        for secreto in resultado.get("Secrets") or []:
+            gravedad = secreto.get("Severity", "UNKNOWN")
+            if gravedad in GRAVES:
+                hallazgos.append(f"secreto {secreto.get('RuleID', '?')}: gravedad {gravedad}")
+        for fallo in resultado.get("Misconfigurations") or []:
+            gravedad = fallo.get("Severity", "UNKNOWN")
+            if gravedad in GRAVES:
+                hallazgos.append(f"configuración {fallo.get('ID', '?')}: gravedad {gravedad}")
+    return hallazgos
+
+
 def evaluar(informe: Path) -> list[Fallo]:
     """Fallos que bloquean, primero los más urgentes de corregir."""
     datos = json.loads(informe.read_text(encoding="utf-8"))
-    gravedades = {
-        v["VulnerabilityID"]: v["Severity"]
-        for resultado in datos.get("Results") or []
-        for v in resultado.get("Vulnerabilities") or []
-    }
+    gravedades: dict[str, str] = {}
+    for resultado in datos.get("Results") or []:
+        for v in resultado.get("Vulnerabilities") or []:
+            cve = v["VulnerabilityID"]
+            gravedades[cve] = _gravedad_maxima(gravedades.get(cve), v["Severity"])
     # Los avisos sin CVE no figuran en EPSS ni en KEV: cuentan solo por gravedad.
     cves = sorted(c for c in gravedades if c.startswith("CVE-"))
     epss = _epss(cves)

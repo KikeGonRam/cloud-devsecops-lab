@@ -129,7 +129,10 @@ def abrir(completo: bool = False) -> int:
         except urllib.error.HTTPError as error:
             fallos += 1
             print(f"  ERROR      {nombre}: {error.code} {error.read()[:300].decode(errors='replace')}")
-    print(f"Tablero: {URL}  usuario: admin  contraseña: {claves['ADMIN']}")
+    if os.environ.get("CI") or os.environ.get("GITHUB_ACTIONS"):
+        print(f"Tablero: {URL}  usuario: admin  contraseña: (oculta en CI)")
+    else:
+        print(f"Tablero: {URL}  usuario: admin  contraseña: {claves['ADMIN']}")
     return 1 if fallos else 0
 
 

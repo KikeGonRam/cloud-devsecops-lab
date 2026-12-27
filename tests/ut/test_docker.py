@@ -18,7 +18,12 @@ def procesos(monkeypatch, tmp_path):
         registro.append(orden)
         if "save" in orden:
             tmp_path.joinpath(orden[-1]).touch()
-        return SimpleNamespace(returncode=1 if control.fallar in orden else 0)
+        stdout = ""
+        if "vulncore-paquetes" in orden and "run" in orden:
+            stdout = '{"summary": {"total_packages": 10, "total_vulnerabilities": 2}}'
+        elif "vulncore" in orden and "run" in orden:
+            stdout = '{"ports": [{"port": 5050, "state": "open"}]}'
+        return SimpleNamespace(returncode=1 if control.fallar in orden else 0, stdout=stdout, stderr="")
 
     monkeypatch.setattr(docker, "INFORMES", tmp_path)
     monkeypatch.setattr(subprocess, "run", run)

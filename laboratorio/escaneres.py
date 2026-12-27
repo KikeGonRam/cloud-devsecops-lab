@@ -40,22 +40,12 @@ PUERTA = {
         ],
     ],
     "trivy": [
+        # Una sola pasada con todas las gravedades: riesgo.py decide qué bloquea
+        # por gravedad (HIGH/CRITICAL), secretos, configuración, EPSS o KEV.
         [
             "image",
             f"--input=/informes/{IMAGENES['segura']}",
             "--scanners=vuln,secret,misconfig",
-            "--severity=HIGH,CRITICAL",
-            "--ignorefile=config/trivy-ignore.yaml",
-            "--format=json",
-            "--output=/informes/trivy.json",
-            "--exit-code=1",
-            "--quiet",
-        ],
-        # Todas las gravedades: riesgo.py decide cuáles bloquean por EPSS o KEV.
-        [
-            "image",
-            f"--input=/informes/{IMAGENES['segura']}",
-            "--scanners=vuln",
             "--ignorefile=config/trivy-ignore.yaml",
             "--format=json",
             f"--output=/informes/{INFORME_RIESGO}",

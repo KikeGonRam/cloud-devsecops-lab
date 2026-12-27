@@ -113,3 +113,25 @@ def test_el_sarif_no_publica_omisiones_justificadas(tmp_path):
     informes.quitar_suprimidos(ruta)
 
     assert json.loads(ruta.read_text(encoding="utf-8"))["runs"][0]["results"] == [hallazgo]
+
+
+def test_vulncore_valida_puertos_y_paquetes(monkeypatch, tmp_path):
+    salidas = {
+        "vulncore": json.dumps({"ports": [{"port": 5050, "state": "open"}]}),
+        "vulncore-paquetes": json.dumps({"summary": {"total_packages": 25, "total_vulnerabilities": 3}}),
+    }
+    monkeypatch.setattr(docker, "INFORMES", tmp_path)
+    monkeypatch.setattr(docker, "construir", lambda *_: None)
+    monkeypatch.setattr(docker, "levantar", lambda *_: None)
+    monkeypatch.setattr(docker, "detener", lambda: None)
+    monkeypatch.setattr(docker, "compose", lambda *_, **__: 0)
+    monkeypatch.setattr(
+        docker, "ejecutar_capturando", lambda servicio, *_: "\x1b[32mlog\x1b[0m\n" + salidas[servicio]
+    )
+
+    assert cli.main(["vulncore"]) == 0
+    assert (tmp_path / "vulncore-segura-puertos.json").exists()
+    assert (tmp_path / "vulncore-vulnerable-paquetes.json").exists()
+
+    salidas["vulncore-paquetes"] = json.dumps({"summary": {"total_packages": 25, "total_vulnerabilities": 0}})
+    assert cli.main(["vulncore"]) == 1

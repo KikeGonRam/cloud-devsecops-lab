@@ -114,3 +114,13 @@ def test_completo_falla_si_falta_un_informe(dojo, tmp_path):
     ruta.unlink()
     assert cli.main(["tablero"]) == 0
     assert cli.main(["tablero", "--completo"]) == 1
+
+
+def test_oculta_la_clave_en_ci(dojo, tmp_path, monkeypatch, capsys):
+    (tmp_path / "checkov.sarif").write_text("{}")
+    monkeypatch.setenv("CI", "true")
+    assert cli.main(["tablero"]) == 0
+    salida = capsys.readouterr().out
+    clave = dojo["compose"][1][1]["ADMIN"]
+    assert clave not in salida
+    assert "oculta en CI" in salida
