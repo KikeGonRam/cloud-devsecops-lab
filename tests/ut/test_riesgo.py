@@ -116,3 +116,39 @@ def test_las_demas_puertas_conservan_el_informe(fuentes, trivy, tmp_path):
     cli.main(["puerta", "trivy"])
     cli.main(["puerta", "actionlint"])
     assert (tmp_path / escaneres.INFORME_RIESGO).exists()
+
+
+def test_conserva_la_gravedad_maxima_por_cve(fuentes, tmp_path):
+    ruta = tmp_path / "duplicado.json"
+    datos = {
+        "Results": [
+            {"Vulnerabilities": [{"VulnerabilityID": "CVE-9-DUP", "Severity": "HIGH"}]},
+            {"Vulnerabilities": [{"VulnerabilityID": "CVE-9-DUP", "Severity": "MEDIUM"}]},
+        ]
+    }
+    ruta.write_text(json.dumps(datos), encoding="utf-8")
+    fallos = riesgo.evaluar(ruta)
+    assert [f.cve for f in fallos] == ["CVE-9-DUP"]
+    assert fallos[0].gravedad == "HIGH"
+
+
+def test_bloquea_secretos_y_configuracion_graves(fuentes, monkeypatch, tmp_path, capsys):
+    def ejecutar(_servicio, argumentos, silencioso=False):
+        salida = tmp_path / escaneres.INFORME_RIESGO
+        datos = {
+            "Results": [
+                {"Secrets": [{"RuleID": "llave-prueba", "Severity": "CRITICAL"}]},
+                {"Misconfigurations": [{"ID": "DS002", "Severity": "HIGH"}]},
+            ]
+        }
+        salida.write_text(json.dumps(datos), encoding="utf-8")
+        return 0
+
+    monkeypatch.setattr(docker, "INFORMES", tmp_path)
+    monkeypatch.setattr(docker, "ejecutar", ejecutar)
+    monkeypatch.setattr(docker, "exportar_imagen", lambda *_: None)
+    assert cli.main(["puerta", "trivy"]) == 1
+    salida = capsys.readouterr().out
+    assert "secreto llave-prueba: gravedad CRITICAL" in salida
+    assert "configuración DS002: gravedad HIGH" in salida
+    assert (tmp_path / "trivy.json").exists()

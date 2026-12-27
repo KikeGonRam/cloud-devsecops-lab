@@ -29,6 +29,11 @@ def ejecutar(servicio: str, argumentos: list[str], silencioso: bool = False) -> 
     return compose("run", "--rm", "--no-deps", "-T", servicio, *argumentos, silencioso=silencioso)
 
 
+def ejecutar_capturando(servicio: str, argumentos: list[str]) -> str:
+    """Ejecuta un escáner y devuelve su salida estándar."""
+    return _capturar("run", "--rm", "--no-deps", "-T", servicio, *argumentos)
+
+
 def _capturar(*argumentos: str) -> str:
     orden = ["docker", "compose", "-f", "compose.yml", "-f", "compose.escaneres.yml", *argumentos]
     resultado = subprocess.run(  # noqa: S603

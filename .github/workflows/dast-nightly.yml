@@ -91,3 +91,6 @@ jobs:
       - name: Registros si algo falla
         if: failure()
         run: docker ps -aq --filter label=com.docker.compose.project=cloud-devsecops-lab-tablero | xargs -r -n1 docker logs --tail 60
+      - name: Apagar tablero
+        if: always()
+        run: python -m laboratorio tablero --cerrar

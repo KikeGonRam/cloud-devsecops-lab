@@ -1,7 +1,10 @@
 """Órdenes: python -m laboratorio {puerta,demo,reglas,sbom,ataques,vulncore,falco,tablero} ..."""
 
 import argparse
+import json
 import os
+import re
+import shutil
 import subprocess
 import sys
 from collections.abc import Sequence
@@ -11,6 +14,7 @@ from pathlib import Path
 from laboratorio import deteccion, docker, escaneres, excepciones, expectativas, informes, riesgo, tablero
 
 CONFIG = docker.RAIZ / "config"
+_ANSI = re.compile(r"\x1b\[[0-9;]*[ -/]*[@-~]")
 
 
 def _preparar(herramienta: str, version: str) -> None:
@@ -22,6 +26,9 @@ def _preparar(herramienta: str, version: str) -> None:
 
 
 def _sin_riesgo(informe: Path) -> bool:
+    otros = riesgo.otros_hallazgos_graves(informe)
+    for hallazgo in otros:
+        print(f"  bloquea    {hallazgo}")
     try:
         fallos = riesgo.evaluar(informe)
     except riesgo.FuenteNoDisponible as error:
@@ -29,7 +36,7 @@ def _sin_riesgo(informe: Path) -> bool:
         return False
     for fallo in fallos:
         print(f"  bloquea    {fallo}")
-    return not fallos
+    return not fallos and not otros
 
 
 def puerta(herramienta: str, linea_base: str | None = None) -> int:
@@ -43,6 +50,7 @@ def puerta(herramienta: str, linea_base: str | None = None) -> int:
     if herramienta == "trivy":
         # Un informe de una corrida anterior no debe decidir esta.
         (docker.INFORMES / escaneres.INFORME_RIESGO).unlink(missing_ok=True)
+        (docker.INFORMES / "trivy.json").unlink(missing_ok=True)
     codigos = []
     for argumentos in escaneres.PUERTA[herramienta]:
         extra = [f"--baseline-commit={linea_base}"] if linea_base and herramienta == "semgrep" else []
@@ -52,7 +60,10 @@ def puerta(herramienta: str, linea_base: str | None = None) -> int:
         informes.quitar_suprimidos(sarif)
     aprobado = not any(codigos)
     if herramienta == "trivy" and codigos[-1] == 0:
-        aprobado = _sin_riesgo(docker.INFORMES / escaneres.INFORME_RIESGO) and aprobado
+        informe_riesgo = docker.INFORMES / escaneres.INFORME_RIESGO
+        if informe_riesgo.exists():
+            shutil.copyfile(informe_riesgo, docker.INFORMES / "trivy.json")
+        aprobado = _sin_riesgo(informe_riesgo) and aprobado
     print(f"[{'APROBADO' if aprobado else 'BLOQUEADO'}] puerta {herramienta}")
     return 0 if aprobado else 1
 
@@ -113,9 +124,18 @@ def ataques() -> int:
         docker.detener()
 
 
+def _parsear_json_vulncore(salida: str) -> dict:
+    limpio = _ANSI.sub("", salida)
+    inicio = limpio.find("{")
+    if inicio < 0:
+        raise ValueError("vulncore no devolvió JSON")
+    return json.loads(limpio[inicio:])
+
+
 def vulncore() -> int:
     """Puertos de las dos versiones y paquetes de la imagen vulnerable."""
     try:
+        docker.INFORMES.mkdir(exist_ok=True)
         docker.construir("vulnerable")
         docker.exigir(
             docker.compose("--profile", "escaneres", "build", "vulncore", "vulncore-paquetes"),
@@ -123,12 +143,39 @@ def vulncore() -> int:
         )
         docker.levantar("segura")
         docker.levantar("vulnerable")
-        codigos = [
-            docker.ejecutar("vulncore", ["ports", "--target", version, "--range", "1-10000"])
-            for version in ("segura", "vulnerable")
-        ]
-        codigos.append(docker.ejecutar("vulncore-paquetes", ["packages"]))
-        return 1 if any(codigos) else 0
+
+        fallos = 0
+        for version in ("segura", "vulnerable"):
+            datos = _parsear_json_vulncore(
+                docker.ejecutar_capturando(
+                    "vulncore", ["ports", "--target", version, "--range", "1-10000", "--format", "json"]
+                )
+            )
+            (docker.INFORMES / f"vulncore-{version}-puertos.json").write_text(
+                json.dumps(datos, indent=2), encoding="utf-8"
+            )
+            abiertos = sorted(p["port"] for p in datos.get("ports") or [] if p.get("state") == "open")
+            esperado = 5050 in abiertos
+            fallos += not esperado
+            print(f"  {'detectado' if esperado else 'NO VISTO '}  vulncore {version}: puertos {abiertos}")
+
+        paquetes = _parsear_json_vulncore(
+            docker.ejecutar_capturando("vulncore-paquetes", ["packages", "--format", "json"])
+        )
+        (docker.INFORMES / "vulncore-vulnerable-paquetes.json").write_text(
+            json.dumps(paquetes, indent=2), encoding="utf-8"
+        )
+        resumen = paquetes.get("summary") or {}
+        total_paquetes = resumen.get("total_packages", len(paquetes.get("packages") or []))
+        total_vulns = resumen.get("total_vulnerabilities", len(paquetes.get("vulnerabilities") or []))
+        ok_paquetes = total_paquetes > 0 and total_vulns > 0
+        fallos += not ok_paquetes
+        estado = "CONTROL OK" if ok_paquetes else "CONTROL ROTO"
+        print(f"[{estado}] vulncore paquetes: {total_paquetes} paquetes, {total_vulns} vulnerabilidades")
+        return 1 if fallos else 0
+    except (ValueError, json.JSONDecodeError) as error:
+        print(f"[ERROR] vulncore devolvió una salida inválida: {error}")
+        return 1
     finally:
         docker.detener()
 
